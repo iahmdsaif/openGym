@@ -21,3 +21,8 @@ node_modules
 junit.xml
 coverage/
 frontend/bundle-size.json
+
+# Android builds of this fork (scripts/build-apk.sh) and the signing key, which never belongs in git
+apk-out/
+*.jks
+*.keystore

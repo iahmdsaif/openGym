@@ -11,7 +11,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 // flips the two gates (MOBILE flag, Capacitor platform) and watches whether Settings even
 // asks gitlab.com for the latest release.
 const mocks = vi.hoisted(() => {
-  const state = { S: null, MOBILE: false, android: false }
+  const state = { S: null, MOBILE: false, android: false, upstreamUpdates: true }
   state.snapshot = () => ({
     S: state.S,
     user: null,
@@ -54,6 +54,8 @@ vi.mock('../lib/update.js', () => ({
   checkForUpdate: (...a) => mocks.checkForUpdate(...a),
   downloadAndInstall: vi.fn(),
 }))
+// A rebranded build (lib/brand.js) switches upstream's updater off; these tests cover both.
+vi.mock('../lib/brand.js', async orig => ({ ...await orig(), get UPSTREAM_UPDATES() { return mocks.upstreamUpdates } }))
 vi.mock('./MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), importFromApp: vi.fn(),
@@ -70,6 +72,7 @@ beforeEach(() => {
   }
   mocks.MOBILE = false
   mocks.android = false
+  mocks.upstreamUpdates = true
   mocks.checkForUpdate.mockClear()
   mocks.confirmSheet.mockClear()
   host = document.createElement('div')
@@ -91,6 +94,20 @@ const checkRow = () => [...host.querySelectorAll('.lrow')].find(r => r.textConte
 const webRow = () => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Get the Android app'))
 
 describe('Settings — in-app update check', () => {
+  it('rebranded build: no check and no Updates section, on Android or on the web', async () => {
+    mocks.upstreamUpdates = false
+    await mount()
+    expect(webRow()).toBeUndefined()
+    act(() => root.unmount())
+    root = createRoot(host)
+    mocks.MOBILE = true
+    mocks.android = true
+    await mount()
+    expect(mocks.checkForUpdate).not.toHaveBeenCalled()
+    expect(updateRow()).toBeUndefined()
+    expect(checkRow()).toBeUndefined()
+  })
+
   it('web build: never asks for releases; the Updates section points at the APK instead', async () => {
     await mount()
     expect(mocks.checkForUpdate).not.toHaveBeenCalled()
