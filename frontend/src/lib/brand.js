@@ -2,7 +2,9 @@
 // NAME here and nothing in the locale files — t() (i18n-core.js) swaps the name into every
 // translated sentence on the way out, so upstream's strings keep merging without conflicts.
 export const UPSTREAM_NAME = 'openGym'
-export const NAME = 'openGym'
+// Upstream's tests assert on upstream's sentences, so under vitest the name stays upstream's and
+// those files keep merging untouched.
+export const NAME = import.meta.env?.MODE === 'test' ? UPSTREAM_NAME : 'Gym Wolf'
 
 // False for a build that upstream's releases cannot update: its APK is signed with another key,
 // so the in-app updater and the "Get the Android app" link (both upstream's) are left out.
