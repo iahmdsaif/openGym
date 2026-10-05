@@ -38,7 +38,7 @@ docker run --rm -i -u 0 \
     npm run build:mobile
     VER="$(node -p "require(\"./package.json\").version")"
     cd android
-    chmod +x gradlew
+    sed -i "s/$//" gradlew && chmod +x gradlew   # a Windows checkout may carry CRLF
     ./gradlew --no-daemon assembleRelease
     UNSIGNED=app/build/outputs/apk/release/app-release-unsigned.apk
     BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
