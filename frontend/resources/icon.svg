@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
-  <!-- App-icon source == the PWA icon (public/icon-512.png), geometry traced 1:1 so the
-       native app, the home-screen PWA and the website favicon all show the same icon.
-       Generate platform icons + splash via `npx @capacitor/assets generate` — docs/MOBILE.md. -->
+  <!-- App-icon source: the launcher icons, the splash screens, public/icon-*.png and the iOS
+       icon are all rendered from this file, so every surface shows the same mark. -->
   <rect width="512" height="512" fill="#0c0e12"/>
-  <g fill="#a3e635">
-    <rect x="80" y="242" width="352" height="28"/>
-    <rect x="80" y="199" width="36" height="114"/>
-    <rect x="131" y="169" width="47" height="174"/>
-    <rect x="334" y="169" width="47" height="174"/>
-    <rect x="396" y="199" width="36" height="114"/>
+  <g transform="translate(76 83.2) scale(3.6)" fill="none" stroke="#a3e635" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 8 L40 28 L50 25 L60 28 L74 8 L79 40 L66 62 L34 62 L21 40 Z"/>
+    <path d="M35 42 L43 45"/>
+    <path d="M65 42 L57 45"/>
+    <path d="M4 76 L96 76"/>
+    <path d="M14 64 L14 88"/>
+    <path d="M24 68 L24 84"/>
+    <path d="M86 64 L86 88"/>
+    <path d="M76 68 L76 84"/>
   </g>
 </svg>
