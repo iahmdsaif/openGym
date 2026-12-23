@@ -2665,7 +2665,7 @@ function FinishSummary({ w, prs, e1prs = [], reward = null, due = {}, badges = [
     const tm = setTimeout(() => { setLevelUp(true); levelUpSound() }, reducedMotion() ? 400 : 1500)
     return () => clearTimeout(tm)
   }, [])
-  const records = prs.length + e1prs.length
+  const records = new Set(prs).size + e1prs.length
   const name = w.name || t('Workout')
   const longest = Math.max(4, ...(name + ' ' + t('Done')).split(/\s+/).map(x => x.length))
   const start = w.start ? new Date(w.start) : null
@@ -2677,7 +2677,7 @@ function FinishSummary({ w, prs, e1prs = [], reward = null, due = {}, badges = [
     <h1 className="finish-ttl">{name} <em>{t('Done')}</em></h1>
     {reward && <FinishReward reward={reward} />}
     <div className="finish-chips">
-      {reward?.streakGrew && <span className="fchip o reward-streak"><Icon name="flame" />
+      {reward?.streakGrew && reward.streakAfter > 0 && <span className="fchip o reward-streak"><Icon name="flame" />
         <span className="n"><CountUp from={due.streak ? reward.streakBefore : reward.streakAfter} to={reward.streakAfter} ms={700} delay={500} format={n => t('{0} week streak', n)} /></span></span>}
       {reward?.freezeEarned && <span className="fchip o">{t('Streak freeze earned')}</span>}
       {records > 0 && <span className="fchip g finish-rec"><Icon name="trophy" />{t(records === 1 ? '{0} record' : '{0} records', records)}</span>}
