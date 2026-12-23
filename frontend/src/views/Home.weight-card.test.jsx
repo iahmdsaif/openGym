@@ -27,7 +27,8 @@ const mountWith = showWeightCard => {
   }))
   act(() => root.render(<Home />))
 }
-const weightHeading = () => [...host.querySelectorAll('h2')].find(el => el.textContent === 'Body weight')
+// One line on Home now (the chart is in Stats); the preference hides that line.
+const weightHeading = () => [...host.querySelectorAll('.lrow-t')].find(el => el.textContent === 'Body weight')
 
 describe('Home body-weight card preference', () => {
   it('shows the card for legacy profiles without the preference', () => {

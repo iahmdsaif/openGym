@@ -38,6 +38,8 @@ const setS = (over = {}) => useStore.setState(s => ({
 }))
 const mount = () => act(() => root.render(<Home />))
 const card = () => host.querySelector('.streak-top')?.closest('.card')
+const dayClasses = () => [...card().querySelectorAll('.wday')].map(e => e.className)
+const dayLabels = () => [...card().querySelectorAll('.wday .lbl')].map(e => e.textContent)
 
 describe('Home — streak card', () => {
   it('shows the weekly-goal streak, what is left this week, the dots and the level', () => {
@@ -51,10 +53,11 @@ describe('Home — streak card', () => {
     expect(text).toContain('Level 3 · Rookie')
     expect(card().querySelector('.streak-flame').classList.contains('lit')).toBe(true)
     expect(card().querySelector('.streak-freezes')).toBeNull()
-    expect([...card().querySelectorAll('.sdot')].map(e => e.className)).toEqual([
-      'sdot trained past', 'sdot rest past', 'sdot planned today', 'sdot rest', 'sdot rest', 'sdot rest', 'sdot rest',
-    ])
-    expect([...card().querySelectorAll('.sdot-l')].map(e => e.textContent)).toEqual(['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'])
+    // One row for the week: Monday trained, today (Wednesday) planned, the rest is rest.
+    expect(dayClasses()).toEqual(['wday done past', 'wday rest past', 'wday plan today', 'wday rest', 'wday rest', 'wday rest', 'wday rest'])
+    expect(dayLabels()).toEqual(['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'])
+    expect(card().querySelector('.wday.done .num svg')).toBeTruthy()
+    expect(card().querySelector('.wday.today .num').textContent).toBe('16')
   })
 
   it('shows the freezes held, and starts the row on Sunday when the week does', () => {
@@ -62,8 +65,8 @@ describe('Home — streak card', () => {
     expect(card().textContent).toContain('9 week streak')
     expect(card().querySelector('.streak-freezes').textContent).toBe('2')
     expect(card().querySelector('.streak-freezes').title).toBe('Streak freezes: 2')
-    expect(card().textContent).toContain('1 / 1 this week · 9 workouts total')
-    expect([...card().querySelectorAll('.sdot-l')].map(e => e.textContent)[0]).toBe('Su')
+    expect(card().textContent).toContain('1 / 1 this week')
+    expect(dayLabels()[0]).toBe('Su')
   })
 
   it('reads zero with an unlit flame on an empty history', () => {
@@ -73,10 +76,10 @@ describe('Home — streak card', () => {
     expect(card().querySelector('.streak-flame').classList.contains('lit')).toBe(false)
   })
 
-  it('is the plain week streak with the setting off', () => {
+  it('is the plain week streak, without freezes or level, with the setting off', () => {
     setS({ gamify: false, workouts: mondays(3).map(workout) }); mount()
-    expect(host.querySelector('.streak-top')).toBeNull()
-    expect(host.querySelector('.sdots')).toBeNull()
+    expect(host.querySelector('.streak-level')).toBeNull()
+    expect(host.querySelector('.streak-freezes')).toBeNull()
     expect(host.textContent).toContain('3 week streak')
     expect(host.textContent).not.toContain('Level 1')
   })

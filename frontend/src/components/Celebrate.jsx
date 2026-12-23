@@ -171,18 +171,3 @@ export function LevelUp({ level, tier, onClose }) {
       </div>
     </div>, document.body)
 }
-
-// ------------------------------------------------------------- streak dots --
-// The current week as a row of dots (lib/gamify.js weekDots): filled when trained, a ring on a
-// planned day, faint on a rest day, and today marked.
-export function StreakDots({ dots, labels }) {
-  return <div className="sdots">
-    {dots.map((d, i) => (
-      <div key={d.iso} className={'sdot ' + d.state + (d.today ? ' today' : '') + (d.past ? ' past' : '')}
-        title={t(d.state === 'trained' ? 'Trained' : d.state === 'planned' ? 'Planned' : 'Rest day')}>
-        <span className="sdot-c">{d.state === 'trained' && <Icon name="check" />}</span>
-        <span className="sdot-l">{labels ? labels[i] : ''}</span>
-      </div>
-    ))}
-  </div>
-}

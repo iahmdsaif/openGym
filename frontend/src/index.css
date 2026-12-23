@@ -1762,18 +1762,6 @@ body.chips-dragging *{cursor:inherit}
 .streak-level{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:13px;color:var(--label-2)}
 .streak-level b{color:var(--label);font-weight:600;white-space:nowrap}
 .streak-level .xpbar{flex:1;min-width:60px;height:8px}
-.sdots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
-.sdot{display:flex;flex-direction:column;align-items:center;gap:4px}
-.sdot-c{
-  width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:14px;background:var(--surface-2);color:transparent;box-sizing:border-box;
-}
-.sdot.planned .sdot-c{background:transparent;border:2px solid var(--label-3)}
-.sdot.planned.past .sdot-c{border-style:dashed}
-.sdot.trained .sdot-c{background:var(--orange);color:#000;--icon-stroke:3}
-.sdot.today .sdot-c{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--orange)}
-.sdot-l{font-size:11px;font-weight:500;color:var(--label-3);text-transform:uppercase;letter-spacing:.03em}
-.sdot.today .sdot-l{color:var(--label)}
 
 /* finish screen */
 .reward{background:var(--surface);border-radius:var(--r-card);padding:14px;margin-bottom:12px;text-align:start}
@@ -1860,3 +1848,52 @@ body.chips-dragging *{cursor:inherit}
 .feed-pr{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--yellow);margin-top:3px}
 :root[data-theme="light"] .feed-pr{color:var(--orange)}
 .feed-pr .icn{font-size:12px;flex:none}
+
+/* ------------------------------------------------------------------ home --
+   One question, one answer: the hero says what today is and carries the only filled button on
+   the screen. Under it the week, once, and then single lines. */
+.home .hero{padding:18px}
+.home .hero .today-row{
+  margin:0;padding:0;background:none;border-radius:0;justify-content:flex-start;gap:14px;align-items:center;
+}
+.home .hero .today-row:active,.home .hero .today-row:hover{background:none}
+.hero-i{
+  flex:none;width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:27px;background:var(--surface-2);color:var(--label-2);
+}
+.hero.plan .hero-i{background:var(--acc);color:var(--on-acc)}
+.hero.active .hero-i{background:var(--orange);color:#000}
+.hero.done .hero-i{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.home .hero .today-row .ttl{font-size:24px;font-weight:700;letter-spacing:-.022em;line-height:1.15;margin-top:1px}
+.home .hero .ss{font-size:14px;color:var(--label-2);margin-top:3px}
+.home .hero .ss:empty{display:none}
+.hero-btn{width:100%;margin-top:16px}
+.hero .btn.primary.hero-btn{min-height:54px;font-size:18px}
+.hero.active .btn.primary.hero-btn{background:var(--orange);color:#000}
+.hero-alt{
+  display:block;width:100%;margin-top:10px;padding:6px;background:none;border:0;
+  font-size:14px;color:var(--label-2);text-align:center;
+}
+.hero-alt:active{color:var(--label)}
+
+.home .streak-top{margin-bottom:14px}
+.home .wday{padding:0 0 2px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.home .wday:active{background:none;opacity:.6}
+.home .wday .num{
+  width:36px;height:36px;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:500;color:var(--label-3);background:none;box-sizing:border-box;
+}
+.home .wday.plan .num,.home .wday.ovr .num{color:var(--label);border:1.5px solid var(--label-3)}
+.home .wday.plan.past .num,.home .wday.ovr.past .num{border-style:dashed;color:var(--label-3)}
+.home .wday.ovr .num{border-color:var(--orange)}
+.home .wday.done .num{background:var(--acc);color:var(--on-acc);font-size:17px;--icon-stroke:3;border:0}
+.home .wday.today .num{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--label)}
+.home .wday.today.rest .num{color:var(--label)}
+.home .wday.today .lbl{color:var(--label);font-weight:700}
+.week-sub{margin-top:14px;font-size:13px;color:var(--label-2)}
+.week-sub b{color:var(--label);font-weight:600}
+.home .streak-level{margin-top:12px;padding-top:12px;border-top:.5px solid var(--sep)}
+.home-list{margin-bottom:12px}
+.home-bw{display:inline-flex;align-items:baseline;gap:6px;color:var(--label);font-weight:600;white-space:nowrap}
+.home-bw small{display:inline-flex;align-items:center;gap:1px;font-size:12px;font-weight:500}
+.home-bw small .icn{font-size:11px}

@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Confetti, CountUp, Burst, XpBar, LevelUp, StreakDots, makeParticles, stepParticle, reducedMotion } from './Celebrate.jsx'
+import { Confetti, CountUp, Burst, XpBar, LevelUp, makeParticles, stepParticle, reducedMotion } from './Celebrate.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -145,25 +145,10 @@ describe('LevelUp', () => {
   })
 })
 
-describe('Burst and StreakDots', () => {
+describe('Burst', () => {
   it('wraps its child in rays', () => {
     render(<Burst rays={8}><b>hi</b></Burst>)
     expect(host.querySelectorAll('.burst-rays line')).toHaveLength(8)
     expect(host.querySelector('.burst-in').textContent).toBe('hi')
-  })
-  it('draws one dot per day with its state, today marked', () => {
-    const dots = [
-      { iso: '2026-06-29', state: 'trained', today: false, past: true },
-      { iso: '2026-06-30', state: 'planned', today: false, past: true },
-      { iso: '2026-07-01', state: 'planned', today: true, past: false },
-      { iso: '2026-07-02', state: 'rest', today: false, past: false },
-    ]
-    render(<StreakDots dots={dots} labels={['Mo', 'Tu', 'We', 'Th']} />)
-    const els = [...host.querySelectorAll('.sdot')]
-    expect(els.map(e => e.className)).toEqual(['sdot trained past', 'sdot planned past', 'sdot planned today', 'sdot rest'])
-    expect(els.map(e => e.textContent)).toEqual(['Mo', 'Tu', 'We', 'Th'])
-    expect(els.map(e => e.title)).toEqual(['Trained', 'Planned', 'Planned', 'Rest day'])
-    expect(els[0].querySelector('svg')).toBeTruthy()
-    expect(els[1].querySelector('svg')).toBeNull()
   })
 })
