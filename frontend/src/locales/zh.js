@@ -1712,4 +1712,8 @@ export default {
   '{0} hit a new PR': '{0} 创下了新纪录',
   '{0} finished a workout': '{0} 完成了一次训练',
   'Nothing yet. Finished workouts and new PRs show up here.': '暂无内容。完成的训练和新纪录会显示在这里。',
+  'Set {0} of {1}': '第 {0} 组，共 {1} 组',
+  'Set done': '完成本组',
+  'Up next': '接下来',
+  'Focus': '专注',
 }

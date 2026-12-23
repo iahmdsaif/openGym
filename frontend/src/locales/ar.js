@@ -1765,4 +1765,8 @@ export default {
   '{0} hit a new PR': '{0} حقق رقمًا قياسيًا جديدًا',
   '{0} finished a workout': '{0} أنهى تمرينًا',
   'Nothing yet. Finished workouts and new PRs show up here.': 'لا شيء بعد. التمارين المنجزة والأرقام القياسية الجديدة تظهر هنا.',
+  'Set {0} of {1}': 'المجموعة {0} من {1}',
+  'Set done': 'تمت المجموعة',
+  'Up next': 'التالي',
+  'Focus': 'تركيز',
 }

@@ -1712,4 +1712,8 @@ export default {
   '{0} hit a new PR': '{0} ने नया PR बनाया',
   '{0} finished a workout': '{0} ने वर्कआउट पूरा किया',
   'Nothing yet. Finished workouts and new PRs show up here.': 'अभी कुछ नहीं। पूरे हुए वर्कआउट और नए PR यहाँ दिखेंगे।',
+  'Set {0} of {1}': 'सेट {0} / {1}',
+  'Set done': 'सेट पूरा',
+  'Up next': 'आगे',
+  'Focus': 'फ़ोकस',
 }

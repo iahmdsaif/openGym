@@ -1712,4 +1712,8 @@ export default {
   '{0} hit a new PR': '{0} 님이 새 PR 달성',
   '{0} finished a workout': '{0} 님이 운동 완료',
   'Nothing yet. Finished workouts and new PRs show up here.': '아직 없습니다. 완료한 운동과 새 PR이 여기에 표시됩니다.',
+  'Set {0} of {1}': '{1}세트 중 {0}세트',
+  'Set done': '세트 완료',
+  'Up next': '다음',
+  'Focus': '집중',
 }

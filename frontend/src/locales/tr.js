@@ -1712,4 +1712,8 @@ export default {
   '{0} hit a new PR': '{0} yeni bir rekor kırdı',
   '{0} finished a workout': '{0} bir antrenmanı bitirdi',
   'Nothing yet. Finished workouts and new PRs show up here.': 'Henüz bir şey yok. Tamamlanan antrenmanlar ve yeni rekorlar burada görünür.',
+  'Set {0} of {1}': 'Set {0} / {1}',
+  'Set done': 'Set tamam',
+  'Up next': 'Sırada',
+  'Focus': 'Odak',
 }

@@ -676,6 +676,15 @@ function ActiveWorkout() {
   const workoutView = A.workoutView || S.workoutView
   const listMode = workoutView === 'list' || workoutView === 'compact'
   const dense = workoutView === 'compact'
+  // Focus: one set at a time. The screen is the set in front of you — the exercise's name, two
+  // numbers and one button — and a rest takes the whole screen over as a countdown. It is a way
+  // of looking at the same session: every tick goes through the same `toggle` as a card's, so
+  // rests, progression and the finish behave identically. What it cannot show as two numbers (a
+  // superset, a hold, cardio, per-side, drop and rest-pause sets) opens as the ordinary card,
+  // and "Details" opens that card for any exercise: media, history, effort, every set at once.
+  const focusMode = workoutView === 'focus'
+  const [details, setDetails] = useState(false)
+  useEffect(() => { setDetails(false) }, [cur])
   const wc = workoutControls(S)
   // Superset flow: center the actionable row when completing a set moves to the partner or
   // back to the first exercise of the next round. Entry-bound maps keep repeated exercise IDs
@@ -904,10 +913,11 @@ function ActiveWorkout() {
   // (Settings → During a workout → Workout view). It writes s.active.workoutView, which the
   // render above prefers over S.workoutView.
   const setWorkoutView = v => update(s => { if (s.active) s.active.workoutView = v })
-  const LAYOUT_LABEL = { cards: t('Cards'), list: t('List'), compact: t('Compact') }
+  const LAYOUT_LABEL = { focus: t('Focus'), cards: t('Cards'), list: t('List'), compact: t('Compact') }
   const openLayoutMenu = () => menuSheet({
     title: t('Layout'),
     items: [
+      { icon: 'target', label: t('Focus'), on: workoutView === 'focus', onClick: () => setWorkoutView('focus') },
       { icon: 'clipboard', label: t('Cards'), on: workoutView === 'cards', onClick: () => setWorkoutView('cards') },
       { icon: 'list', label: t('List'), on: workoutView === 'list', onClick: () => setWorkoutView('list') },
       { icon: 'minimize', label: t('Compact'), on: workoutView === 'compact', onClick: () => setWorkoutView('compact') },
@@ -1245,7 +1255,103 @@ function ActiveWorkout() {
     }
   }, [])
 
-  return <div className="narrow">
+  // ---- focus view -------------------------------------------------------------------------
+  const focusable = idx => {
+    const e = A.entries[idx]
+    return !!e && modeAt(idx) === 'reps' && e.sets.length > 0 && e.sets.every(x => !isSideSet(x) && !isDropSet(x) && !isRestPauseSet(x))
+  }
+  const focusPlain = focusMode && !details && !editing && A.entries.length > 0 && !isSuperset && focusable(cur)
+  // A rest in focus is the screen, not a bar over it (components/RestTimer.jsx stands down while
+  // this is up: body.focus-rest). A hold being timed keeps the bar — that is a set, not a rest.
+  const focusRest = focusMode && !details && !editing && !!timer && !work
+  useEffect(() => {
+    document.body.classList.toggle('focus-rest', focusRest)
+    return () => document.body.classList.remove('focus-rest')
+  }, [focusRest])
+  const nameAt = idx => exerciseNameText(exOr(A.entries[idx].id))
+  // The name is set as large as it can be and still fit three lines: by its longest word, or by
+  // its length when it is many short words.
+  const nameFit = name => Math.max(6, Math.ceil(name.length / 2.6), ...name.split(/\s+/).map(w => w.length))
+  const clock = sec => Math.floor(sec / 60) + ':' + String(Math.max(0, sec) % 60).padStart(2, '0')
+  // "Set 2 of 4" counts work sets; a warm-up is named as one.
+  const setTitle = (e, i) => (isWarmupRow(e.sets[i]) ? t('Warm-up')
+    : t('Set {0} of {1}', e.sets.slice(0, i + 1).filter(x => !isWarmupRow(x)).length, e.sets.filter(x => !isWarmupRow(x)).length))
+  const loadText = set => (set.w > 0 ? fmtNum(set.w) + ' ' + S.unit + ' × ' : '') + (set.r ?? 0)
+  const renderFocusRest = () => {
+    const e = A.entries[cur]
+    const i = e ? e.sets.findIndex(x => !x.done) : -1
+    const { addRest } = useUI.getState()
+    return <div className={'frest' + (timer.ready ? ' ready' : '')}>
+      <div className="frest-lbl">{t('Rest')}</div>
+      <div className="frest-t" role={timer.ready ? 'status' : undefined}>{timer.ready ? t('Ready') : clock(timer.left)}</div>
+      {i >= 0 && <>
+        <div className="frest-lbl up">{t('Up next')}</div>
+        <div className="frest-next">{nameAt(cur)}</div>
+        <div className="frest-sub">{setTitle(e, i)}{focusable(cur) ? ' · ' + loadText(e.sets[i]) : ''}</div>
+      </>}
+      <div className="frest-ctl">
+        <button onClick={() => addRest(-15)}>−15s</button>
+        <button onClick={() => addRest(15)}>+15s</button>
+        <button className="skip" onClick={stopRest}>{t(timer.ready ? 'Dismiss' : 'Skip')}</button>
+      </div>
+    </div>
+  }
+  const renderFocus = () => {
+    const e = A.entries[cur]
+    const i = e.sets.findIndex(x => !x.done)
+    const last = lastEntryFor(sessionHistory(S), e.id, e.rid)
+    // Last time as loads only — effort and the date are in Details. Sets that were all the same
+    // read once.
+    const lastLoads = last ? last.sets.filter(x => x.done !== false && !isWarmupRow(x)).map(loadText) : []
+    const lastLine = lastLoads.length ? t('Last time') + ' ' + ([...new Set(lastLoads)].length === 1 ? lastLoads[0] : lastLoads.slice(0, 5).join(', ')) : null
+    const nextIdx = units[unitIdx + 1]?.[0], prevIdx = units[unitIdx - 1]?.[0]
+    const nav2 = <div className="fnav">
+      <button disabled={prevIdx == null} onClick={() => navigateUnit(-1)}><Icon name="chevronLeft" /><span>{prevIdx != null ? nameAt(prevIdx) : ''}</span></button>
+      <button className="fnav-d" onClick={() => setDetails(true)}>{t('Details')}</button>
+      <button disabled={nextIdx == null} onClick={() => navigateUnit(1)}><span>{nextIdx != null ? nameAt(nextIdx) : ''}</span><Icon name="chevronRight" /></button>
+    </div>
+    if (i < 0) return <div className="focus done">
+      <div className="focus-set">{t('Done')}</div>
+      <h1 className="focus-name" style={{ '--ch': nameFit(nameAt(cur)) }}>{nameAt(cur)}</h1>
+      <div className="focus-donelist">{e.sets.filter(x => !isWarmupRow(x)).map((x, k) => <span key={k}>{loadText(x)}</span>)}</div>
+      {nextIdx != null
+        ? <button className="focus-go" onClick={() => navigateUnit(1)}>{t('Next')}<Icon name="chevronRight" /></button>
+        : <button className="focus-go" onClick={finishWorkout}><Icon name="check" />{t('Finish workout')}</button>}
+      {nav2}
+    </div>
+    const set = e.sets[i]
+    const step = defaultIncrement(e.id, S.unit)
+    const num = (field, v) => setField(cur, i, field, v)
+    const typed = (field, raw) => { const n = parseFloat(String(raw).replace(',', '.')); num(field, Number.isFinite(n) && n >= 0 ? n : 0) }
+    const showWeight = !(isBw({ ...(e.target || {}), id: e.id }) && !(set.w > 0))
+    return <div className="focus">
+      <div className="focus-set">{setTitle(e, i)}</div>
+      <h1 className="focus-name" style={{ '--ch': nameFit(nameAt(cur)) }}>{nameAt(cur)}</h1>
+      {lastLine && <div className="focus-last">{lastLine}</div>}
+      <div className="focus-nums">
+        {showWeight && <div className="focus-num">
+          <input aria-label={S.unit} inputMode="decimal" value={set.w ?? 0} onFocus={ev => ev.target.select()} onChange={ev => typed('w', ev.target.value)} />
+          <div className="u">{S.unit}</div>
+          <div className="pm">
+            <button aria-label={t('Decrease')} onClick={() => num('w', Math.max(0, Math.round(((set.w || 0) - step) * 100) / 100))}><Icon name="minus" /></button>
+            <button aria-label={t('Increase')} onClick={() => num('w', Math.round(((set.w || 0) + step) * 100) / 100)}><Icon name="plus" /></button>
+          </div>
+        </div>}
+        <div className="focus-num">
+          <input aria-label={t('Reps')} inputMode="numeric" value={set.r ?? 0} onFocus={ev => ev.target.select()} onChange={ev => typed('r', ev.target.value)} />
+          <div className="u">{t('reps')}</div>
+          <div className="pm">
+            <button aria-label={t('Decrease')} onClick={() => num('r', Math.max(0, (set.r || 0) - 1))}><Icon name="minus" /></button>
+            <button aria-label={t('Increase')} onClick={() => num('r', (set.r || 0) + 1)}><Icon name="plus" /></button>
+          </div>
+        </div>
+      </div>
+      <button className="focus-go" onClick={() => toggle(cur, i)}><Icon name="check" />{t('Set done')}</button>
+      {nav2}
+    </div>
+  }
+
+  return <div className={'narrow' + (focusMode ? ' wfocus' : '')}>
     {/* In list mode the whole session scrolls under the header, so the header (name, clock,
         set counter, discard/finish, progress) stays pinned — the one thing you want in view
         while you are somewhere in the middle of a long stack. Cards mode never scrolls far. */}
@@ -1258,12 +1364,14 @@ function ActiveWorkout() {
         <button className="iconbtn" style={{ color: 'var(--acc)' }} aria-label={t(editing ? 'Save changes' : 'Finish')} onClick={finishWorkout}><Icon name="check" /></button>
       </div>
     </div>
-    <div className="wprog"><i style={{ width: (total ? done / total * 100 : 0) + '%' }} /></div>
+    {focusMode
+      ? <div className="wseg">{units.map((u, k) => <i key={k} className={u.every(x => A.entries[x].sets.length && A.entries[x].sets.every(y => y.done)) ? 'd' : k === unitIdx ? 'n' : ''} />)}</div>
+      : <div className="wprog"><i style={{ width: (total ? done / total * 100 : 0) + '%' }} /></div>}
     </div>
     {editing && <p className="muted small">{t('Editing a saved workout. Date and duration stay unchanged.')}</p>}
     {A.backfill && <div className="muted small" style={{ marginBottom: 8 }}>{t('Logging a past workout — no rest timers.')}</div>}
 
-    {A.entries.length ? (listMode ? (
+    {focusRest ? renderFocusRest() : focusPlain ? renderFocus() : A.entries.length ? (listMode ? (
       <div className="workout-list" data-testid="workout-list" ref={listRef}>
         {units.map((u, ui) => {
           const multi = u.length > 1
@@ -1341,6 +1449,10 @@ function ActiveWorkout() {
       </SwipeCards>
     </>) : <div className="empty"><div className="ico"><Icon name="shuffle" /></div>{t('Freestyle workout — add your first exercise.')}</div>}
 
+    {!focusRest && !focusPlain && <>
+    {focusMode && !editing && A.entries.length > 0 && !isSuperset && focusable(cur) && <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
+      <Button size="sm" variant="tinted" icon="chevronLeft" onClick={() => setDetails(false)}>{t('Back')}</Button>
+    </div>}
     <div style={{ height: 12 }} />
     {!listMode && <div className="row">
       <Button icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => navigateUnit(-1)}>{t('Prev')}</Button>
@@ -1424,6 +1536,7 @@ function ActiveWorkout() {
         {editing ? t('Save changes') : allDone ? t('Finish workout') : t('Finish workout early · {0} exercises', exDone + '/' + A.entries.length)}
       </button>
     })()}
+    </>}
     <div className="workout-end-spacer" />
   </div>
 }

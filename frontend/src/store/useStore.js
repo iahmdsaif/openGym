@@ -84,7 +84,9 @@ export const DEF = {
   // presentational: profiles written before this setting existed overlay onto DEF and keep the
   // 'cards' behaviour. beginWorkout copies the value onto s.active, so the header ⋮ menu can
   // override it for the running session without touching this saved default.
-  workoutView: 'cards',
+  // 'focus' (one set at a time, a rest as a full-screen countdown) is where a new profile
+  // starts; a saved 'cards' stays cards.
+  workoutView: 'focus',
   // Which controls the workout screen shows besides the sets themselves. The default is the
   // lean layout: one "more" button per exercise and a menu on each set number. Every switch
   // brings one of the old always-visible button groups back (Settings → During a workout).

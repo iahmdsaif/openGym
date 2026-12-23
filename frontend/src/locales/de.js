@@ -1732,4 +1732,8 @@ export default {
   '{0} hit a new PR': '{0} hat einen neuen Rekord',
   '{0} finished a workout': '{0} hat ein Training beendet',
   'Nothing yet. Finished workouts and new PRs show up here.': 'Noch nichts. Abgeschlossene Trainings und neue Rekorde erscheinen hier.',
+  'Set {0} of {1}': 'Satz {0} von {1}',
+  'Set done': 'Satz fertig',
+  'Up next': 'Als Nächstes',
+  'Focus': 'Fokus',
 }

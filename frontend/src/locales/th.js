@@ -1723,4 +1723,8 @@ export default {
   '{0} hit a new PR': '{0} ทำ PR ใหม่',
   '{0} finished a workout': '{0} ออกกำลังกายเสร็จแล้ว',
   'Nothing yet. Finished workouts and new PRs show up here.': 'ยังไม่มีอะไร การออกกำลังกายที่เสร็จแล้วและ PR ใหม่จะแสดงที่นี่',
+  'Set {0} of {1}': 'เซต {0} จาก {1}',
+  'Set done': 'เซตเสร็จแล้ว',
+  'Up next': 'ถัดไป',
+  'Focus': 'โฟกัส',
 }

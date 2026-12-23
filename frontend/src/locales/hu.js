@@ -1715,4 +1715,8 @@ export default {
   '{0} hit a new PR': '{0} új rekordot ért el',
   '{0} finished a workout': '{0} befejezett egy edzést',
   'Nothing yet. Finished workouts and new PRs show up here.': 'Még semmi. A befejezett edzések és az új rekordok itt jelennek meg.',
+  'Set {0} of {1}': '{0}. sorozat / {1}',
+  'Set done': 'Sorozat kész',
+  'Up next': 'Következik',
+  'Focus': 'Fókusz',
 }
