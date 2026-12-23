@@ -14,7 +14,7 @@ import { beep, vibrate, unlock } from '../lib/sound.js'
 import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { api, beacon } from '../lib/api.js'
 import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor } from '../lib/supersetFlow.js'
-import Media from '../components/Media.jsx'
+import Media, { Thumb } from '../components/Media.jsx'
 import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet } from '../sheets.jsx'
 import { effortColor } from '../lib/effort.js'
 import Icon from '../components/Icon.jsx'
@@ -1296,6 +1296,12 @@ function ActiveWorkout() {
       </div>
     </div>
   }
+  // The set's label, with the exercise's picture as a small button beside it: a tap opens the
+  // exercise (its GIF or video, and how to do it) over the set, and closing it lands back here.
+  const focusHead = label => <div className="focus-head">
+    <div className="focus-set">{label}</div>
+    <button className="focus-thumb" aria-label={t('Details')} onClick={() => exerciseDetailSheet(exOr(A.entries[cur].id))}><Thumb ex={exOr(A.entries[cur].id)} /></button>
+  </div>
   const renderFocus = () => {
     const e = A.entries[cur]
     const i = e.sets.findIndex(x => !x.done)
@@ -1311,7 +1317,7 @@ function ActiveWorkout() {
       <button disabled={nextIdx == null} onClick={() => navigateUnit(1)}><span>{nextIdx != null ? nameAt(nextIdx) : ''}</span><Icon name="chevronRight" /></button>
     </div>
     if (i < 0) return <div className="focus done">
-      <div className="focus-set">{t('Done')}</div>
+      {focusHead(t('Done'))}
       <h1 className="focus-name" style={{ '--ch': nameFit(nameAt(cur)) }}>{nameAt(cur)}</h1>
       <div className="focus-donelist">{e.sets.filter(x => !isWarmupRow(x)).map((x, k) => <span key={k}>{loadText(x)}</span>)}</div>
       {nextIdx != null
@@ -1325,7 +1331,7 @@ function ActiveWorkout() {
     const typed = (field, raw) => { const n = parseFloat(String(raw).replace(',', '.')); num(field, Number.isFinite(n) && n >= 0 ? n : 0) }
     const showWeight = !(isBw({ ...(e.target || {}), id: e.id }) && !(set.w > 0))
     return <div className="focus">
-      <div className="focus-set">{setTitle(e, i)}</div>
+      {focusHead(setTitle(e, i))}
       <h1 className="focus-name" style={{ '--ch': nameFit(nameAt(cur)) }}>{nameAt(cur)}</h1>
       {lastLine && <div className="focus-last">{lastLine}</div>}
       <div className="focus-nums">

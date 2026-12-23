@@ -1924,8 +1924,12 @@ button.poster-go:active{transform:translateY(5px);box-shadow:0 2px 0 #b9b9bd}
 .wseg i{flex:1;height:5px;border-radius:3px;background:var(--surface-2)}
 .wseg i.d{background:var(--acc)}
 .wseg i.n{background:var(--label)}
-.focus{container-type:inline-size;display:flex;flex-direction:column;flex:1;padding:22px 4px 0}
+.focus{container-type:inline-size;display:flex;flex-direction:column;flex:1;padding:10px 4px 0}
 .focus-set{font-size:15px;font-weight:700;color:var(--label-2)}
+.focus-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.focus-thumb{flex:none;padding:0;border:0;background:none;border-radius:14px;line-height:0}
+.focus-thumb .thumb{width:52px;height:52px;border-radius:14px}
+.focus-thumb:active{opacity:.6}
 .focus-name{
   margin:6px 0 0;font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:.92;
   font-size:min(54px,calc(150cqw / var(--ch)));

@@ -122,6 +122,15 @@ describe('workout — focus', () => {
     expect(q('.focus-set').textContent).toBe('Set 1 of 3')
   })
 
+  it('the exercise\'s picture beside the set opens the exercise over it, without leaving the set', () => {
+    mount([reps(BENCH, 3)])
+    const thumb = q('.focus-thumb')
+    expect(thumb.querySelector('.thumb')).toBeTruthy()
+    click(thumb)
+    expect(useUI.getState().sheets).toHaveLength(1)
+    expect(q('.focus-set').textContent).toBe('Set 1 of 3')
+  })
+
   it('what is not two numbers opens as the ordinary card: a hold, a superset', () => {
     mount([{ id: '0001', target: { sets: 2, sec: 45, mode: 'time' }, sets: [{ sec: 45, done: false }, { sec: 45, done: false }] }])
     expect(q('.focus')).toBeNull()
