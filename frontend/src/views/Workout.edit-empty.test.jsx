@@ -8,6 +8,10 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
 import { DEF, useStore } from '../store/useStore.js'
+
+// These exercise the card layout; a new profile opens in Focus (one set at a time), which has
+// tests of its own (Workout.focus.test.jsx).
+DEF.workoutView = 'cards'
 import { useUI } from '../store/useUI.js'
 import { editCompletedSession } from '../lib/session-edit.js'
 

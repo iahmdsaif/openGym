@@ -84,7 +84,9 @@ export const DEF = {
   // presentational: profiles written before this setting existed overlay onto DEF and keep the
   // 'cards' behaviour. beginWorkout copies the value onto s.active, so the header ⋮ menu can
   // override it for the running session without touching this saved default.
-  workoutView: 'cards',
+  // 'focus' (one set at a time, a rest as a full-screen countdown) is where a new profile
+  // starts; a saved 'cards' stays cards.
+  workoutView: 'focus',
   // Which controls the workout screen shows besides the sets themselves. The default is the
   // lean layout: one "more" button per exercise and a menu on each set number. Every switch
   // brings one of the old always-visible button groups back (Settings → During a workout).
@@ -177,6 +179,18 @@ export const DEF = {
   // cleared) replaces that role's curated exercise-id whitelist with a single user-chosen
   // exercise id; the stamp is what lets a sync keep the choice made last (lib/sync-merge.js).
   balanceTemplate: DEFAULT_TEMPLATE_ID, balanceOverrides: {},
+  // Motivation features (lib/gamify.js): the weekly-goal streak, XP, levels and the celebrations
+  // at the end of a workout. All of it is derived from the workout history on every read — only
+  // these two things are kept. `gamify` is the Settings switch; on by default, and an older
+  // profile without the key reads as on (`!== false`). `celebrated` is what has already been
+  // shown, so a level-up or a streak tick fires once: the highest level celebrated and the
+  // latest week (its week key) whose streak tick was shown. A sync keeps the further-along value
+  // of each (lib/sync-merge.js).
+  gamify: true, celebrated: { level: 0, week: '' },
+  // Friends (lib/social.js): whether this profile shares its card and recent events with the
+  // others on its server, and whether it wants a push for their PRs. Sharing is opt-in — off
+  // until switched on under Friends — and nothing is published while it is off.
+  share: false, shareNotify: true,
 }
 const clone = o => JSON.parse(JSON.stringify(o))
 

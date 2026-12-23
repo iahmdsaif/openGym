@@ -389,6 +389,12 @@ export default function Settings() {
         subtitle={t('Show a card on Home with your membership QR codes.')}>
         <Switch checked={S.checkIn !== false} onChange={v => update(s => { s.checkIn = v })} />
       </Row>
+      {/* The weekly streak, XP, levels and the celebrations after a workout (lib/gamify.js). Off
+          brings back the plain week streak and a finish screen without any of it. */}
+      <Row icon="flame" iconTint="var(--orange)" title={t('Motivation features')}
+        subtitle={t('Weekly streak, XP, levels and celebrations after a workout.')}>
+        <Switch checked={S.gamify !== false} onChange={v => update(s => { s.gamify = v })} />
+      </Row>
       {/* The Home summary is optional; hiding it leaves weight logging, history and Stats intact. */}
       <Row icon="scale" iconTint="var(--green)" title={t('Body weight')}
         subtitle={t('Show the body weight card on Home.')}>
@@ -410,8 +416,8 @@ export default function Settings() {
           the workout header's ⋮ menu without changing this default. */}
       <Row icon="list" iconTint="var(--blue)" title={t('Workout view')}>
         <Segmented className="seg-inline"
-          options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]}
-          value={['list', 'compact'].includes(S.workoutView) ? S.workoutView : 'cards'}
+          options={[{ value: 'focus', label: t('Focus') }, { value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]}
+          value={['focus', 'list', 'compact'].includes(S.workoutView) ? S.workoutView : 'cards'}
           onChange={v => update(s => { s.workoutView = v })} />
       </Row>
       {/* Whose reps a planned session opens with (lib/session-start.js). The plan's by default:

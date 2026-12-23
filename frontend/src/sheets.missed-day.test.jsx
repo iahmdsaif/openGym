@@ -180,7 +180,7 @@ describe('badges on a workout logged into the past', () => {
     expect(byDay['2026-09-14']).toContain(BENCH)
     expect(byDay['2026-09-15']).not.toContain(BENCH)   // 52.5 no longer leads what came before it
     expect(byDay['2026-09-11']).toContain(BENCH)
-    // The summary names it.
-    expect(mountTopSheet().textContent).toContain('New PR:')
+    // The summary counts it; the detail sheet names it.
+    expect(mountTopSheet().querySelector('.finish-rec').textContent).toMatch(/^\d records?$/)
   })
 })
