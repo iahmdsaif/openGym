@@ -1725,4 +1725,6 @@ export default {
   'Your best: {0}': 'En iyin: {0}',
   'Finish this set to claim it.': 'Almak için bu seti bitir.',
   '{0} of {1} sets': '{1} setten {0}',
+  '{0} record': '{0} rekor',
+  '{0} records': '{0} rekor',
 }

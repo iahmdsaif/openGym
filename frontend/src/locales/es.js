@@ -1725,4 +1725,6 @@ export default {
   'Your best: {0}': 'Tu mejor marca: {0}',
   'Finish this set to claim it.': 'Termina esta serie para conseguirlo.',
   '{0} of {1} sets': '{0} de {1} series',
+  '{0} record': '{0} récord',
+  '{0} records': '{0} récords',
 }

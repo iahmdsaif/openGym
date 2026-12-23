@@ -1725,4 +1725,6 @@ export default {
   'Your best: {0}': 'Ton record : {0}',
   'Finish this set to claim it.': 'Termine cette série pour le décrocher.',
   '{0} of {1} sets': '{0} sur {1} séries',
+  '{0} record': '{0} record',
+  '{0} records': '{0} records',
 }

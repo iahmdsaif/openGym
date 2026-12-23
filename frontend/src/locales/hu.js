@@ -1728,4 +1728,6 @@ export default {
   'Your best: {0}': 'Legjobbad: {0}',
   'Finish this set to claim it.': 'Fejezd be ezt a sorozatot, és a tiéd.',
   '{0} of {1} sets': '{0} / {1} sorozat',
+  '{0} record': '{0} rekord',
+  '{0} records': '{0} rekord',
 }

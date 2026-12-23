@@ -1725,4 +1725,6 @@ export default {
   'Your best: {0}': '你的最佳：{0}',
   'Finish this set to claim it.': '完成这一组就能拿下。',
   '{0} of {1} sets': '{1} 组中的 {0} 组',
+  '{0} record': '{0} 项纪录',
+  '{0} records': '{0} 项纪录',
 }

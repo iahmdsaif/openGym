@@ -1110,7 +1110,9 @@ function ActiveWorkout() {
       }
     }, true)
     if (editing) return
-    if (workoutDone) workoutCompleteSheet()
+    // Focus says it on the screen itself: the finished exercise shows Finish workout, so the
+    // prompt would only ask a second time.
+    if (workoutDone) { if (!(focusMode && focusable(idx) && A.entries[idx] && !A.entries[idx].sg)) workoutCompleteSheet() }
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
 

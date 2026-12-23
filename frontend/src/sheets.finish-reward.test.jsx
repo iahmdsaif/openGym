@@ -64,14 +64,14 @@ describe('finish screen — motivation features', () => {
     expect(reward.textContent).toContain('Level 1 · Rookie')
     expect(reward.textContent).toContain('120 XP to level 2')
     expect(reward.querySelector('.xpbar-fill').style.width).toBe('60%')
-    expect(reward.querySelector('.reward-streak').textContent).toContain('1 week streak')
-    expect(reward.querySelector('.reward-streak').textContent).toContain('Weekly goal reached!')
+    expect(host.querySelector('.reward-streak').textContent).toContain('1 week streak')
+    expect(host.querySelector('.finish-rec').textContent).toBe('1 record')
     // A PR throws confetti; this one did not reach a new level.
     expect(document.body.querySelector('canvas.confetti')).toBeTruthy()
     expect(document.body.querySelector('.levelup')).toBeNull()
     expect(S().celebrated).toEqual({ level: 1, week: '2026-09-14' })
     // The first workout and the first PR are achievements (lib/achievements.js).
-    expect([...reward.querySelectorAll('.reward-badge')].map(e => e.textContent.replace(/\u00a0/g, ' '))).toEqual([
+    expect([...host.querySelectorAll('.reward-badge')].map(e => e.textContent.replace(/\u00a0/g, ' '))).toEqual([
       'New achievement: Workouts · 1', 'New achievement: PRs · 1',
     ])
   })
@@ -110,7 +110,7 @@ describe('finish screen — motivation features', () => {
     act(() => { vi.advanceTimersByTime(3000) })
     expect(host.querySelector('.reward-xp').textContent).toBe('+110 XP')
     expect(host.querySelector('.reward-streak')).toBeNull()
-    expect(host.querySelector('.reward-badges')).toBeNull()               // and no tier crossed
+    expect(host.querySelector('.reward-badge')).toBeNull()               // and no tier crossed
     expect(document.body.querySelector('canvas.confetti')).toBeNull()      // no PR this time
   })
 
@@ -131,7 +131,7 @@ describe('finish screen — motivation features', () => {
     act(() => finishWorkout())
     const host = mountTopSheet()
     act(() => { vi.advanceTimersByTime(3000) })
-    expect(host.textContent).toContain('Workout complete!')
+    expect(host.querySelector('.finish-ttl').textContent).toContain('Done')
     expect(host.querySelector('.reward')).toBeNull()
     expect(document.body.querySelector('canvas')).toBeNull()
     expect(document.body.querySelector('.levelup')).toBeNull()

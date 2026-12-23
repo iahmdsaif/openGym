@@ -2028,3 +2028,38 @@ body.focus-rest #timer{display:none}
 .focus-mus u{display:block;height:100%;border-radius:3px;background:var(--acc);transition:width .5s var(--ease)}
 .focus-mus + .focus-go{margin-top:18px}
 @media (prefers-reduced-motion:reduce){.focus-rec{animation:none}.focus-mus u{transition:none}}
+
+/* ---- The finish, as a poster (sheets.jsx FinishSummary) ---- */
+.finish{
+  position:absolute;inset:0;background:var(--bg);color:var(--label);display:flex;flex-direction:column;
+  padding:calc(34px + var(--sat,0px)) 24px calc(22px + var(--sab,0px));overflow-y:auto;container-type:inline-size;
+  animation:pop-fade .2s var(--ease);
+}
+.finish-day{font-size:15px;font-weight:700;color:var(--label-2)}
+.finish-ttl{
+  margin:8px 0 0;font-weight:900;text-transform:uppercase;letter-spacing:-.045em;line-height:.88;
+  font-size:min(88px,calc(150cqw / var(--ch)));overflow-wrap:anywhere;
+}
+.finish-ttl em{font-style:normal;color:var(--acc);display:block}
+.finish .reward{background:none;border-radius:0;padding:0;margin:26px 0 0}
+.finish .reward-top{margin-bottom:10px}
+.finish .reward-xp{font-size:clamp(44px,15cqw,60px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.finish .reward-sub{display:block;margin-top:9px;font-size:14px;color:var(--label-2)}
+.finish-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.finish-chips:empty{display:none}
+.fchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;font-size:15px;font-weight:800;border:0;margin:0}
+.fchip .icn{font-size:17px;flex:none}
+.fchip.o{background:color-mix(in srgb,var(--orange) 18%,var(--bg));color:var(--orange)}
+.fchip.g{background:color-mix(in srgb,var(--acc) 16%,var(--bg));color:var(--acc)}
+.fchip.y{background:color-mix(in srgb,var(--yellow) 16%,var(--bg));color:var(--yellow)}
+.fchip .n{font-size:inherit;font-weight:inherit;letter-spacing:0}
+.finish .reward-streak,.finish .reward-badge{margin-top:0;padding-top:6px;border-top:0}
+.finish-line{margin-top:20px;font-size:17px;font-weight:600;color:var(--label-2);font-variant-numeric:tabular-nums}
+.finish-sp{flex:1;min-height:24px}
+.finish-more{align-self:center;background:none;border:0;padding:12px 16px;font-size:15px;color:var(--label-2)}
+.finish-go{
+  flex:none;height:68px;border:0;border-radius:22px;background:var(--acc);color:#04310f;font-size:20px;font-weight:800;
+  box-shadow:0 6px 0 var(--acc-2);margin-bottom:6px;transition:transform .06s,box-shadow .06s;
+}
+.finish-go:active{transform:translateY(5px);box-shadow:0 1px 0 var(--acc-2)}
+@media (prefers-reduced-motion:reduce){.finish{animation:none}}

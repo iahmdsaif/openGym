@@ -2638,29 +2638,14 @@ export function exitWorkoutEdit(onExit = () => nav('/history')) {
 // workout earned with the bar towards the next level filling, and the streak ticking up when
 // this workout met the weekly goal. `due` says which moments have not been celebrated yet — a
 // streak already shown for that week is stated, not counted up again.
-function FinishReward({ reward, due, badges = [] }) {
+function FinishReward({ reward }) {
   const { before, after } = reward
   return <div className="reward">
     <div className="reward-top">
       <span className="reward-xp"><CountUp to={reward.xp} format={n => t('+{0} XP', fmtNum(n))} /></span>
     </div>
     <XpBar from={before.pct} to={after.pct} levelUp={reward.levelUp} />
-    <div className="reward-sub">
-      <b>{t('Level {0}', after.level)} · {t(after.tier)}</b>
-      <span>{t('{0} XP to level {1}', fmtNum(after.toNext), after.level + 1)}</span>
-    </div>
-    {reward.streakGrew && <div className="reward-streak">
-      <Burst><span className="flame"><Icon name="flame" /></span></Burst>
-      <div>
-        <div className="n"><CountUp from={due.streak ? reward.streakBefore : reward.streakAfter} to={reward.streakAfter} ms={700} delay={500} format={n => t('{0} week streak', n)} /></div>
-        <div className="s">{t('Weekly goal reached!')}{reward.freezeEarned ? ' · ' + t('Streak freeze earned') : ''}</div>
-      </div>
-    </div>}
-    {badges.length > 0 && <div className="reward-badges">
-      {badges.map((b, i) => <div key={b.id} className="reward-badge" style={{ animationDelay: 0.9 + i * 0.15 + 's' }}>
-        <Icon name="medal" />{t('New achievement: {0}', t(b.name) + '\u00a0·\u00a0' + fmtNum(b.tier))}
-      </div>)}
-    </div>}
+    <div className="reward-sub">{t('Level {0}', after.level)} · {t(after.tier)} · {t('{0} XP to level {1}', fmtNum(after.toNext), after.level + 1)}</div>
   </div>
 }
 // The level-up fanfare: a rising arpeggio, longer than the finish beeps it follows.
@@ -2668,6 +2653,9 @@ const levelUpSound = () => {
   [523, 659, 784, 1047].forEach((f, i) => beep(snd(), f, i === 3 ? 0.45 : 0.14, i * 0.13))
   vibrate([60, 40, 60, 40, 180])
 }
+// The finish, as a poster (the same language as Home): what was done, as large as it goes; what
+// it earned; one line of numbers; one way out. The exercises, the muscle map and the photos
+// are the workout's detail sheet, one tap away — the record is already saved.
 function FinishSummary({ w, prs, e1prs = [], reward = null, due = {}, badges = [], close }) {
   const st = useStore(s => s.S)
   const [levelUp, setLevelUp] = useState(false)
@@ -2677,29 +2665,30 @@ function FinishSummary({ w, prs, e1prs = [], reward = null, due = {}, badges = [
     const tm = setTimeout(() => { setLevelUp(true); levelUpSound() }, reducedMotion() ? 400 : 1500)
     return () => clearTimeout(tm)
   }, [])
-  return <div style={{ textAlign: 'center', padding: '8px 0' }}>
-    {reward && (prs.length > 0 || e1prs.length > 0 || badges.length > 0) && <Confetti />}
+  const records = prs.length + e1prs.length
+  const name = w.name || t('Workout')
+  const longest = Math.max(4, ...(name + ' ' + t('Done')).split(/\s+/).map(x => x.length))
+  const start = w.start ? new Date(w.start) : null
+  const sets = workSetsDone(w)
+  return <div className="finish" role="dialog" aria-modal="true" aria-label={t('Workout complete!')} style={{ '--ch': longest }}>
+    {reward && (records > 0 || badges.length > 0) && <Confetti />}
     {levelUp && <LevelUp level={reward.after.level} tier={reward.after.tier} onClose={() => setLevelUp(false)} />}
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="trophy" /></div>
-    <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
-    {reward && <FinishReward reward={reward} due={due} badges={badges} />}
-    <div className="tiles" style={{ textAlign: 'start' }}>
-      <div className="tile"><div className="l">{t('Duration')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtDur(w.end - w.start)}</div></div>
-      <div className="tile"><div className="l">{t('Volume')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtVol(w.vol, st.unit)}</div></div>
-      <div className="tile"><div className="l">{t('Sets')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{setsWorkCount(setsDone(w), workSetsDone(w))}</div></div>
-      <div className="tile"><div className="l">{t('PRs')}</div><div className="v" style={{ fontSize: 20 }}>{prs.length || '—'}</div></div>
+    <div className="finish-day">{[start && t(DAYN[start.getDay()]), w.end - w.start >= 60000 && fmtDur(w.end - w.start)].filter(Boolean).join(' · ')}</div>
+    <h1 className="finish-ttl">{name} <em>{t('Done')}</em></h1>
+    {reward && <FinishReward reward={reward} />}
+    <div className="finish-chips">
+      {reward?.streakGrew && <span className="fchip o reward-streak"><Icon name="flame" />
+        <span className="n"><CountUp from={due.streak ? reward.streakBefore : reward.streakAfter} to={reward.streakAfter} ms={700} delay={500} format={n => t('{0} week streak', n)} /></span></span>}
+      {reward?.freezeEarned && <span className="fchip o">{t('Streak freeze earned')}</span>}
+      {records > 0 && <span className="fchip g finish-rec"><Icon name="trophy" />{t(records === 1 ? '{0} record' : '{0} records', records)}</span>}
+      {badges.map((b, i) => <span key={b.id} className="fchip y reward-badge" style={{ animationDelay: 0.9 + i * 0.15 + 's' }}>
+        <Icon name="medal" />{t('New achievement: {0}', t(b.name) + '\u00a0·\u00a0' + fmtNum(b.tier))}
+      </span>)}
     </div>
-    {(prs.length > 0 || e1prs.length > 0) && <div style={{ textAlign: 'start', marginBottom: 12 }}>
-      {prs.map(id => <div key={id} className="small accent row" style={{ gap: 5 }}><Icon name="trophy" style={{ fontSize: 13 }} />{t('New PR:')} <span className={exerciseNameClass(EXIDX[id])}>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}</span></div>)}
-      {e1prs.map(p => <div key={p.id} className="small accent row" style={{ gap: 5 }}><Icon name="chartLine" style={{ fontSize: 13 }} />{t('Best estimated 1RM:')} <span className={exerciseNameClass(EXIDX[p.id])}>{EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}</span> · {fmtNum(p.est)} {st.unit}</div>)}
-    </div>}
-    <h4 className="sec" style={{ textAlign: 'start' }}>{t('What you just trained')}</h4>
-    <BodyMap load={loadOfWorkouts([w])} body={st.body} />
-    <div style={{ height: 14 }} />
-    {/* The moment for a progress photo or the clip of a set: the workout is already saved, so
-        what is added here goes straight onto its record. */}
-    <div style={{ textAlign: 'start' }}><WorkoutMediaSection w={w} hint /></div>
-    <Button variant="primary" onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button>
+    <div className="finish-line">{[sets > 0 && t('{0} sets', sets), w.vol > 0 && fmtVol(w.vol, st.unit)].filter(Boolean).join(' · ')}</div>
+    <div className="finish-sp" />
+    <button className="finish-more" onClick={() => workoutDetailSheet(w)}>{t('Details')}</button>
+    <button className="finish-go" onClick={() => { close(); nav('/home') }}>{t('Done')}</button>
   </div>
 }
 export function finishWorkout() {
@@ -2772,5 +2761,5 @@ function doFinishWorkout() {
     if (due.levelUp || due.streak) update(s => { s.celebrated = markCelebrated(s, reward) })
     if (prs.length || e1prs.length) { beep(snd(), 1568, 0.12, 0.72); beep(snd(), 2093, 0.25, 0.84); vibrate([40, 60, 40]) }
   }
-  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} reward={reward} due={due} badges={badges} close={close} />, { kind: 'center', locked: true })
+  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} reward={reward} due={due} badges={badges} close={close} />, { kind: 'viewer', locked: true })
 }

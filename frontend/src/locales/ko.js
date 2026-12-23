@@ -1725,4 +1725,6 @@ export default {
   'Your best: {0}': '최고 기록: {0}',
   'Finish this set to claim it.': '이 세트를 끝내면 기록이 됩니다.',
   '{0} of {1} sets': '{1}세트 중 {0}세트',
+  '{0} record': '기록 {0}개',
+  '{0} records': '기록 {0}개',
 }

@@ -1745,4 +1745,6 @@ export default {
   'Your best: {0}': 'Dein Bestwert: {0}',
   'Finish this set to claim it.': 'Schließe diesen Satz ab, um ihn zu holen.',
   '{0} of {1} sets': '{0} von {1} Sätzen',
+  '{0} record': '{0} Rekord',
+  '{0} records': '{0} Rekorde',
 }
