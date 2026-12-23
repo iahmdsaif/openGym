@@ -1716,4 +1716,13 @@ export default {
   'Set done': 'Подход выполнен',
   'Up next': 'Далее',
   'Focus': 'Фокус',
+  'Machine taken?': 'Тренажёр занят?',
+  'Same muscles, another way.': 'Те же мышцы, другим способом.',
+  'Done before': 'Уже делали',
+  'Use': 'Выбрать',
+  'Browse all exercises': 'Все упражнения',
+  'New record': 'Новый рекорд',
+  'Your best: {0}': 'Ваш лучший результат: {0}',
+  'Finish this set to claim it.': 'Завершите этот подход, чтобы его взять.',
+  '{0} of {1} sets': '{0} из {1} подходов',
 }

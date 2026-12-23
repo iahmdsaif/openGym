@@ -1769,4 +1769,13 @@ export default {
   'Set done': 'تمت المجموعة',
   'Up next': 'التالي',
   'Focus': 'تركيز',
+  'Machine taken?': 'الجهاز مشغول؟',
+  'Same muscles, another way.': 'نفس العضلات بطريقة أخرى.',
+  'Done before': 'قمت به من قبل',
+  'Use': 'استخدم',
+  'Browse all exercises': 'تصفح كل التمارين',
+  'New record': 'رقم قياسي جديد',
+  'Your best: {0}': 'أفضل ما لديك: {0}',
+  'Finish this set to claim it.': 'أكمل هذه المجموعة لتحقيقه.',
+  '{0} of {1} sets': '{0} من {1} مجموعات',
 }

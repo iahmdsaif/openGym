@@ -1736,4 +1736,13 @@ export default {
   'Set done': 'Satz fertig',
   'Up next': 'Als Nächstes',
   'Focus': 'Fokus',
+  'Machine taken?': 'Gerät besetzt?',
+  'Same muscles, another way.': 'Gleiche Muskeln, anderer Weg.',
+  'Done before': 'Schon gemacht',
+  'Use': 'Nehmen',
+  'Browse all exercises': 'Alle Übungen durchsuchen',
+  'New record': 'Neuer Rekord',
+  'Your best: {0}': 'Dein Bestwert: {0}',
+  'Finish this set to claim it.': 'Schließe diesen Satz ab, um ihn zu holen.',
+  '{0} of {1} sets': '{0} von {1} Sätzen',
 }

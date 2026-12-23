@@ -1719,4 +1719,13 @@ export default {
   'Set done': 'Sorozat kész',
   'Up next': 'Következik',
   'Focus': 'Fókusz',
+  'Machine taken?': 'Foglalt a gép?',
+  'Same muscles, another way.': 'Ugyanazok az izmok, másképp.',
+  'Done before': 'Csináltad már',
+  'Use': 'Választom',
+  'Browse all exercises': 'Összes gyakorlat böngészése',
+  'New record': 'Új rekord',
+  'Your best: {0}': 'Legjobbad: {0}',
+  'Finish this set to claim it.': 'Fejezd be ezt a sorozatot, és a tiéd.',
+  '{0} of {1} sets': '{0} / {1} sorozat',
 }

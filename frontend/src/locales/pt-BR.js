@@ -1027,6 +1027,9 @@ export const PT_BR_OVERRIDES = {
   'Share my progress': 'Compartilhar meu progresso',
   'Notify me of friends\' PRs': 'Avisar-me dos recordes dos amigos',
   'Needs push notifications switched on in Settings.': 'Requer as notificações push ativadas nos Ajustes.',
+  'Done before': 'Você já fez',
+  'Your best: {0}': 'Seu melhor: {0}',
+  'Finish this set to claim it.': 'Termine esta série para conquistá-lo.',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

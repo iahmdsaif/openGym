@@ -1727,4 +1727,13 @@ export default {
   'Set done': 'เซตเสร็จแล้ว',
   'Up next': 'ถัดไป',
   'Focus': 'โฟกัส',
+  'Machine taken?': 'เครื่องไม่ว่าง?',
+  'Same muscles, another way.': 'กล้ามเนื้อเดิม อีกวิธีหนึ่ง',
+  'Done before': 'เคยทำแล้ว',
+  'Use': 'ใช้',
+  'Browse all exercises': 'ดูท่าทั้งหมด',
+  'New record': 'สถิติใหม่',
+  'Your best: {0}': 'สถิติดีที่สุดของคุณ: {0}',
+  'Finish this set to claim it.': 'ทำเซ็ตนี้ให้จบเพื่อคว้ามัน',
+  '{0} of {1} sets': '{0} จาก {1} เซ็ต',
 }

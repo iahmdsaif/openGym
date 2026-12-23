@@ -1716,4 +1716,13 @@ export default {
   'Set done': 'Set tamam',
   'Up next': 'Sırada',
   'Focus': 'Odak',
+  'Machine taken?': 'Makine dolu mu?',
+  'Same muscles, another way.': 'Aynı kaslar, başka bir yolla.',
+  'Done before': 'Daha önce yaptın',
+  'Use': 'Kullan',
+  'Browse all exercises': 'Tüm egzersizlere göz at',
+  'New record': 'Yeni rekor',
+  'Your best: {0}': 'En iyin: {0}',
+  'Finish this set to claim it.': 'Almak için bu seti bitir.',
+  '{0} of {1} sets': '{1} setten {0}',
 }

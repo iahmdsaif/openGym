@@ -1716,4 +1716,13 @@ export default {
   'Set done': '完成本组',
   'Up next': '接下来',
   'Focus': '专注',
+  'Machine taken?': '器械被占用？',
+  'Same muscles, another way.': '同样的肌肉，换个方式。',
+  'Done before': '做过',
+  'Use': '使用',
+  'Browse all exercises': '浏览所有动作',
+  'New record': '新纪录',
+  'Your best: {0}': '你的最佳：{0}',
+  'Finish this set to claim it.': '完成这一组就能拿下。',
+  '{0} of {1} sets': '{1} 组中的 {0} 组',
 }

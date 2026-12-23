@@ -1716,4 +1716,13 @@ export default {
   'Set done': '세트 완료',
   'Up next': '다음',
   'Focus': '집중',
+  'Machine taken?': '기구가 사용 중인가요?',
+  'Same muscles, another way.': '같은 근육, 다른 방법.',
+  'Done before': '해본 운동',
+  'Use': '선택',
+  'Browse all exercises': '모든 운동 보기',
+  'New record': '새 기록',
+  'Your best: {0}': '최고 기록: {0}',
+  'Finish this set to claim it.': '이 세트를 끝내면 기록이 됩니다.',
+  '{0} of {1} sets': '{1}세트 중 {0}세트',
 }

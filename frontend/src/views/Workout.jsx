@@ -15,7 +15,7 @@ import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { api, beacon } from '../lib/api.js'
 import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor } from '../lib/supersetFlow.js'
 import Media, { Thumb } from '../components/Media.jsx'
-import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet } from '../sheets.jsx'
+import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, swapSuggestSheet, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet } from '../sheets.jsx'
 import { effortColor } from '../lib/effort.js'
 import Icon from '../components/Icon.jsx'
 import { Button, Check, NumberField } from '../components/ui.jsx'
@@ -29,7 +29,9 @@ import { bestSetFor } from '../lib/exercise-history.js'
 import { isWarmupRow, isDropSet, isRestPauseSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL } from '../lib/workout-model.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit } from '../lib/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../lib/workout-keys.js'
-import { MUSCLE_NAME } from '../lib/muscles.js'
+import { MUSCLE_NAME, loadOfActive } from '../lib/muscles.js'
+import { setRecord, muscleProgress, primaryMuscles } from '../lib/focus.js'
+import BodyMap from '../components/BodyMap.jsx'
 
 // How long after a key starts a hold the same key is not yet its "Done" (#133). A USB button
 // that bounces, or a double press, sends two presses a moment apart: the first starts the hold,
@@ -1300,6 +1302,7 @@ function ActiveWorkout() {
   // exercise (its GIF or video, and how to do it) over the set, and closing it lands back here.
   const focusHead = label => <div className="focus-head">
     <div className="focus-set">{label}</div>
+    {!A.entries[cur].sets.some(x => x.done) && <button className="focus-swap" aria-label={t('Swap exercise')} onClick={() => swapSuggestSheet(cur)}><Icon name="shuffle" /></button>}
     <button className="focus-thumb" aria-label={t('Details')} onClick={() => exerciseDetailSheet(exOr(A.entries[cur].id))}><Thumb ex={exOr(A.entries[cur].id)} /></button>
   </div>
   const renderFocus = () => {
@@ -1320,6 +1323,12 @@ function ActiveWorkout() {
       {focusHead(t('Done'))}
       <h1 className="focus-name" style={{ '--ch': nameFit(nameAt(cur)) }}>{nameAt(cur)}</h1>
       <div className="focus-donelist">{e.sets.filter(x => !isWarmupRow(x)).map((x, k) => <span key={k}>{loadText(x)}</span>)}</div>
+      {/* The body so far: what this session has trained lights up, exercise by exercise. */}
+      <BodyMap load={loadOfActive(A)} body={S.body} className="focus-body" />
+      <div className="focus-mus">{primaryMuscles(e).slice(0, 2).map(m => { const p = muscleProgress(A)[m]; return <div key={m}>
+        <span>{t(MUSCLE_NAME[m] || m)}</span><b>{t('{0} of {1} sets', p.done, p.total)}</b>
+        <i><u style={{ width: (p.total ? p.done / p.total * 100 : 0) + '%' }} /></i>
+      </div> })}</div>
       {nextIdx != null
         ? <button className="focus-go" onClick={() => navigateUnit(1)}>{t('Next')}<Icon name="chevronRight" /></button>
         : <button className="focus-go" onClick={finishWorkout}><Icon name="check" />{t('Finish workout')}</button>}
@@ -1330,7 +1339,10 @@ function ActiveWorkout() {
     const num = (field, v) => setField(cur, i, field, v)
     const typed = (field, raw) => { const n = parseFloat(String(raw).replace(',', '.')); num(field, Number.isFinite(n) && n >= 0 ? n : 0) }
     const showWeight = !(isBw({ ...(e.target || {}), id: e.id }) && !(set.w > 0))
-    return <div className="focus">
+    // Would this set, as dialled in, be the best ever logged? Said before the lift, so there
+    // is something to go for — the numbers turn green with it.
+    const record = setRecord(sessionHistory(S), e, i)
+    return <div className={'focus' + (record ? ' rec' : '')}>
       {focusHead(setTitle(e, i))}
       <h1 className="focus-name" style={{ '--ch': nameFit(nameAt(cur)) }}>{nameAt(cur)}</h1>
       {lastLine && <div className="focus-last">{lastLine}</div>}
@@ -1352,6 +1364,10 @@ function ActiveWorkout() {
           </div>
         </div>
       </div>
+      {record && <div className="focus-rec" role="status">
+        <Icon name="trophy" />
+        <div><b>{t('New record')}</b><span>{t('Your best: {0}', loadText(record.best))} · {t('Finish this set to claim it.')}</span></div>
+      </div>}
       <button className="focus-go" onClick={() => toggle(cur, i)}><Icon name="check" />{t('Set done')}</button>
       {nav2}
     </div>

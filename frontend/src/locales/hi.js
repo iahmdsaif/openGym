@@ -1716,4 +1716,13 @@ export default {
   'Set done': 'सेट पूरा',
   'Up next': 'आगे',
   'Focus': 'फ़ोकस',
+  'Machine taken?': 'मशीन खाली नहीं?',
+  'Same muscles, another way.': 'वही मांसपेशियां, दूसरा तरीका।',
+  'Done before': 'पहले किया है',
+  'Use': 'चुनें',
+  'Browse all exercises': 'सभी व्यायाम देखें',
+  'New record': 'नया रिकॉर्ड',
+  'Your best: {0}': 'आपका सर्वश्रेष्ठ: {0}',
+  'Finish this set to claim it.': 'इसे पाने के लिए यह सेट पूरा करें।',
+  '{0} of {1} sets': '{1} में से {0} सेट',
 }

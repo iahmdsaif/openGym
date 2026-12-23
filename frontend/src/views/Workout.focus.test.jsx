@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
+import { swapAlternatives } from '../lib/focus.js'
+import { swapActiveWorkoutExercise } from '../sheets.jsx'
 
 vi.mock('../lib/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), unlock: vi.fn(), chime: vi.fn() }))
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon: vi.fn() }))
@@ -146,5 +148,35 @@ describe('workout — focus', () => {
     expect(q('.focus')).toBeNull()
     expect(q('.wprog')).toBeTruthy()
     expect(host.querySelectorAll('.setrow').length).toBe(3)
+  })
+  it('offers stand-ins from the set screen until a set is logged, and one tap swaps', () => {
+    mount([reps(BENCH, 2), reps(ROW, 2)])
+    click(q('.focus-swap'))
+    expect(useUI.getState().sheets).toHaveLength(1)
+    act(() => { useUI.setState({ sheets: [] }) })
+    const alt = swapAlternatives(useStore.getState().S, BENCH)[0].ex
+    act(() => { swapActiveWorkoutExercise(0, alt) })
+    expect(A().entries[0].id).toBe(alt.id)
+    expect(A().entries).toHaveLength(2)
+    click(q('.focus-go'))
+    act(() => { useUI.getState().stopRest() })
+    expect(q('.focus-swap')).toBeNull()
+  })
+
+  it('says a record is in sight before the lift, and not when the set only matches', () => {
+    const past = { id: 'p', d: '2026-08-01', start: 1, end: 2, name: 'Push', entries: [{ id: BENCH, target: { sets: 1, reps: 8, weight: 60, mode: 'reps' }, sets: [{ w: 60, r: 8, done: true }] }] }
+    mount([reps(BENCH, 2)], { S: { workouts: [past] } })
+    expect(q('.focus-rec')).toBeNull()
+    click([...host.querySelectorAll('.focus-num .pm button')][3])
+    expect(q('.focus-rec').textContent).toContain('New record')
+    expect(q('.focus-rec').textContent).toContain('60 kg × 8')
+    expect(q('.focus.rec')).toBeTruthy()
+  })
+
+  it('shows the muscles filling in once an exercise is done', () => {
+    mount([{ ...reps(BENCH, 1), sets: [{ w: 60, r: 8, done: true }] }, reps(ROW, 2)])
+    expect(q('.focus.done .focus-body')).toBeTruthy()
+    expect(q('.focus-mus').textContent).toContain('Chest')
+    expect(q('.focus-mus').textContent).toContain('1 of 1 sets')
   })
 })

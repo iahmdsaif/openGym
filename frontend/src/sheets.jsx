@@ -13,6 +13,7 @@ import { t, dateLocale, instrFor, exerciseNameFor, exerciseNameClass, getLang, I
 import { nav } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
+import { swapAlternatives } from './lib/focus.js'
 import CustomMediaField from './components/CustomMediaField.jsx'
 import WorkoutMediaSection, { workoutMediaCount } from './components/WorkoutMedia.jsx'
 import { mediaOf, normalizeMediaRef, cleanUrl, workoutMediaOf } from './lib/media-refs.js'
@@ -1177,9 +1178,12 @@ function ExercisePicker({ onPick, title, close }) {
 export const exercisePicker = (onPick, { title } = {}) => ui().openSheet(close => <ExercisePicker onPick={onPick} title={title} close={close} />)
 
 /** Start a safe swap for one exact active-workout occurrence. */
-export function swapActiveWorkoutExercise(index) {
+// `direct` is an exercise already chosen (the stand-ins in Focus): it goes in with the default
+// config, as the "+" on a picker row does, and no picker opens.
+export function swapActiveWorkoutExercise(index, direct) {
   const active = S().active
   if (!active?.entries?.[index]) return
+  if (direct) return swapTo(direct, defaultConfig(direct.id))
 
   // The "+" on a picker row commits with the default config, exactly as it does in the add
   // flows; tapping the row still opens the config sheet first.
@@ -1188,7 +1192,7 @@ export function swapActiveWorkoutExercise(index) {
   function swapTo(ex, cfg) {
     // The picker is a chooser here, not a stack you keep adding from: one swap, then back to
     // the workout. (The add flow deliberately leaves it open.)
-    picker.close()
+    if (!direct) picker.close()
     const full = { ...cfg, id: ex.id }
     const st = S()
     const current = st.active?.entries?.[index]
@@ -1252,6 +1256,32 @@ export function swapActiveWorkoutExercise(index) {
       onConfirm: () => apply({ loggedConfirmed: true })
     })
   }
+}
+
+// Focus: the station is taken. Three stand-ins for the same muscle, one tap each; the whole
+// library is still one more tap away.
+export function swapSuggestSheet(index) {
+  const st = S()
+  const entry = st.active?.entries?.[index]
+  if (!entry) return
+  const alts = swapAlternatives(st, entry.id)
+  if (!alts.length) return swapActiveWorkoutExercise(index)
+  ui().openSheet(close => <>
+    <h3>{t('Machine taken?')}</h3>
+    <div className="muted small" style={{ marginBottom: 12 }}>{t('Same muscles, another way.')}</div>
+    <div className="alts">
+      {alts.map(({ ex, times }) => <div className="alt" key={ex.id}>
+        <Thumb ex={ex} />
+        <div className="alt-t">
+          <b>{exerciseNameText(ex)}</b>
+          <span className="capitalize">{t(MUSCLE_NAME[ex.tg] || ex.tg || ex.bp)} · {t(ex.eq)}</span>
+          {times > 0 && <span className="alt-tag">{t('Done before')}</span>}
+        </div>
+        <button className="alt-use" onClick={() => { close(); swapActiveWorkoutExercise(index, ex) }}>{t('Use')}</button>
+      </div>)}
+    </div>
+    <Button variant="ghost" onClick={() => { close(); swapActiveWorkoutExercise(index) }}>{t('Browse all exercises')}</Button>
+  </>)
 }
 
 /* ============================ equipment profiles ============================ */
