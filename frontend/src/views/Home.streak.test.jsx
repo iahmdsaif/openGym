@@ -40,17 +40,18 @@ const mount = () => act(() => root.render(<Home />))
 const chip = () => host.querySelector('.streak-chip')
 
 describe('Home — the streak', () => {
-  it('is one number in the top bar, lit while a streak stands, and nothing else of it is on Home', () => {
+  it('is one number on the poster, and the week is segments under it', () => {
     // Two a week planned; the last three weeks had two each, this week has one so far.
     const ws = mondays(4).flatMap((d, i) => (i < 3 ? [workout(d), { ...workout(d), id: 'x' + d }] : [workout(d)]))
     setS({ workouts: ws }); mount()
     expect(chip().textContent).toBe('3')
     expect(chip().getAttribute('aria-label')).toBe('3 week streak')
-    expect(chip().classList.contains('lit')).toBe(true)
     // No week row, no level, no freezes, no counts: those are in the calendar and in Stats.
     expect(host.querySelector('.wday')).toBeNull()
     expect(host.textContent).not.toContain('Level')
-    expect(host.textContent).not.toContain('this week')
+    // The week is three quiet segments under the poster: one done, the next one up, one to go.
+    expect([...host.querySelectorAll('.week-seg i')].map(e => e.className)).toEqual(['d', 'n'])
+    expect(host.querySelector('.week-count').textContent).toBe('1 / 2 this week')
   })
 
   it('opens the calendar when tapped', async () => {
@@ -60,10 +61,9 @@ describe('Home — the streak', () => {
     expect(calendarSheet).toHaveBeenCalled()
   })
 
-  it('reads zero, unlit, on an empty history', () => {
+  it('reads zero on an empty history', () => {
     setS(); mount()
     expect(chip().textContent).toBe('0')
-    expect(chip().classList.contains('lit')).toBe(false)
   })
 
   it('is the plain count of weeks trained with the motivation features off', () => {

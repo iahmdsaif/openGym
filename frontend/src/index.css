@@ -1850,43 +1850,65 @@ body.chips-dragging *{cursor:inherit}
 .feed-pr .icn{font-size:12px;flex:none}
 
 /* ------------------------------------------------------------------ home --
-   Home is one question — what do I do today — and nothing else. A small top bar (the streak as
-   a number, then the ways out), the answer as the screen's title, and one button. The button is
-   the only filled thing on the screen and sits on a solid lower edge, so it reads as pressable. */
-.home{display:flex;flex-direction:column;min-height:calc(100dvh - 190px - var(--sat) - var(--sab))}
-.home-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 0}
-.home-top .iconbtn{background:none;color:var(--label-2)}
-.streak-chip{
-  display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:8px 6px 8px 0;
-  font-size:19px;font-weight:700;color:var(--label-3);font-variant-numeric:tabular-nums;
+   Home is one question — what do I do today — answered as a poster. The session's name is set
+   as large as its longest word allows, the exercises are listed under it, and one round button
+   sits on the poster's corner. The poster's colour is the state. Under it: the week as
+   segments, and the way to a different workout. */
+.home{position:relative}
+.poster{
+  --ink:var(--on-acc);--paper:var(--acc);
+  container-type:inline-size;position:relative;display:flex;flex-direction:column;
+  min-height:min(62dvh,560px);margin:0 -8px;padding:14px 22px 30px;border-radius:34px;
+  background:var(--paper);color:var(--ink);
 }
-.streak-chip .icn{font-size:24px}
-.streak-chip.lit{color:var(--orange)}
-.streak-chip:active{opacity:.6}
-.home .hero{margin:auto 2px;padding:24px 0 40px}
-.home .hero .today-row{display:block;margin:0;padding:0;background:none;border-radius:0}
-.home .hero .today-row:active,.home .hero .today-row:hover{background:none}
-.home .hero .today-row .ttl{
-  font-size:44px;font-weight:800;letter-spacing:-.032em;line-height:1.04;margin:0;text-transform:capitalize;
+.poster.active{--paper:var(--orange);--ink:#1f1300}
+.poster.done,.poster.rest{--paper:var(--surface);--ink:var(--label)}
+.poster-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-inline:-4px -10px}
+.poster .streak-chip{
+  display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:8px 6px;
+  font-size:19px;font-weight:800;color:inherit;font-variant-numeric:tabular-nums;
+}
+.poster .streak-chip .icn{font-size:23px}
+.poster.done .streak-chip,.poster.rest .streak-chip{color:var(--orange)}
+.poster .streak-chip:active,.poster .iconbtn:active{opacity:.55}
+.poster .iconbtn{background:none;color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.poster .today-row{display:block;margin:auto 0 0;padding:28px 0 0;background:none;border-radius:0;cursor:pointer}
+.poster .today-row:active,.poster .today-row:hover{background:none}
+.poster-day{font-size:15px;font-weight:700;color:color-mix(in srgb,var(--ink) 62%,transparent);text-transform:capitalize}
+.poster .today-row .ttl{
+  margin:6px 0 0;font-weight:900;text-transform:uppercase;letter-spacing:-.045em;line-height:.88;
+  font-size:min(104px,calc(150cqw / var(--ch)));color:inherit;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
+}
+.poster.done .ttl,.poster.rest .ttl{color:var(--label-2)}
+.poster-list{
+  margin-top:auto;padding-top:28px;padding-inline-end:104px;font-size:15px;font-weight:600;line-height:1.5;
+  color:color-mix(in srgb,var(--ink) 78%,transparent);
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
 }
-.home .hero .ss{font-size:17px;color:var(--label-2);margin-top:10px;letter-spacing:-.012em}
-.home .hero .ss:empty{display:none}
-.hero.done .ttl,.hero.rest .ttl{color:var(--label-2)}
-.hero-btn{width:100%;margin-top:28px}
-.hero .btn.primary.hero-btn{
-  min-height:60px;font-size:19px;font-weight:700;border-radius:18px;
-  box-shadow:0 5px 0 var(--acc-2);transition:transform .06s,box-shadow .06s;
+.poster.rest .poster-list,.poster.done .poster-list{padding-inline-end:0;color:var(--label-2);font-weight:400}
+.poster.done .poster-list{padding-inline-end:104px}
+.poster-list:empty{display:none}
+.poster-go{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:center;
+  width:104px;height:104px;margin:-66px 14px -38px auto;border-radius:50%;border:0;
+  background:#fff;color:#000;font-size:46px;--icon-stroke:2.4;
+  box-shadow:0 7px 0 #b9b9bd;transition:transform .06s,box-shadow .06s;
 }
-.hero .btn.primary.hero-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--acc-2)}
-.hero-alt{
-  display:block;width:100%;margin-top:20px;padding:6px;background:none;border:0;
-  font-size:15px;color:var(--label-2);text-align:center;
-}
-.hero.done .hero-alt,.hero.rest .hero-alt{text-align:start;padding-inline:0;color:var(--acc);font-size:17px;margin-top:18px}
+:root[data-theme="light"] .poster-go{background:#111;color:#fff;box-shadow:0 7px 0 #48484a}
+button.poster-go:active{transform:translateY(5px);box-shadow:0 2px 0 #b9b9bd}
+.poster-go .icn[data-icon="play"],.poster-go .icn{margin-inline-start:0}
+.poster-go.done{background:var(--acc);color:var(--on-acc);box-shadow:0 7px 0 var(--acc-2);--icon-stroke:3}
+.poster-foot{padding:22px 16px 0}
+.week-seg{display:flex;gap:8px}
+.week-seg i{width:34px;height:10px;border-radius:5px;background:var(--surface-2)}
+.week-seg i.d{background:var(--acc)}
+.week-seg i.n{background:var(--label)}
+.poster-foot .week-count{margin-top:12px;font-size:15px;color:var(--label-2)}
+.poster-foot .week-count b{color:var(--label);font-weight:600}
+.hero-alt{display:block;margin-top:26px;padding:6px 0;background:none;border:0;font-size:15px;color:var(--label-2);text-align:start}
 .hero-alt:active{opacity:.6}
-.home-list{margin:0 -4px}
+.home-list{margin:14px 10px 0}
 .home-list .lrow{padding-inline:6px}
-.home-list .lrow-t{color:var(--label-2);font-size:15px}
-.home-list .lrow-v{color:var(--label-2);font-size:15px}
+.home-list .lrow-t,.home-list .lrow-v{color:var(--label-2);font-size:15px}
 #tabbar button.start .cir,#tabbar button.start.rec .cir{box-shadow:none}
