@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
@@ -10,6 +10,8 @@ import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { glyphOf } from '../lib/glyphs.js'
+import { gamifyOn, gamifySummary } from '../lib/gamify.js'
+import { StreakDots, XpBar } from '../components/Celebrate.jsx'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
@@ -58,6 +60,9 @@ export default function Home() {
   const wThisWeek = S.workouts.filter(w => weekKey(w.d, ws) === weekKey(todayISO(), ws)).length
   // Days scheduled, not routines — a combined day counts as 1, matching wThisWeek (one w).
   const plannedPerWeek = Object.values(S.week).filter(ids => ids?.length).length
+  // The motivation features (lib/gamify.js): all derived from the history, so a sync, an edit
+  // or an import is reflected the next time this renders. Off = the plain card below.
+  const game = useMemo(() => (gamifyOn(S) ? gamifySummary(S) : null), [S])
   const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
 
   // today's session shown right under the week strip
@@ -178,7 +183,31 @@ export default function Home() {
         : t("No entries yet — log your weight to start the curve. It's also asked before every workout.")}</div>}
     </div>}
 
-    <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => calendarSheet())}>
+    {game ? <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => calendarSheet())}>
+      <div className="streak-top">
+        <div className="streak-num">
+          <span className={'streak-flame' + (game.streak.current > 0 ? ' lit' : '')}><Icon name="flame" /></span>
+          {t('{0} week streak', game.streak.current)}
+        </div>
+        <div className="row" style={{ gap: 10 }}>
+          {game.streak.freezes > 0 && <span className="streak-freezes" title={t('Streak freezes: {0}', game.streak.freezes)} aria-label={t('Streak freezes: {0}', game.streak.freezes)}>
+            <Icon name="shield" />{game.streak.freezes}
+          </span>}
+          <Icon name="calendar" className="chev" style={{ fontSize: 20 }} />
+        </div>
+      </div>
+      <div className="muted small" style={{ marginTop: 2 }}>
+        {game.streak.thisWeek} / {game.streak.goal} {t('this week')} · {game.streak.goalMet || !game.streak.current
+          ? t(S.workouts.length === 1 ? '{0} workout total' : '{0} workouts total', S.workouts.length)
+          : t('{0} more this week to keep your streak', game.streak.goal - game.streak.thisWeek)}
+      </div>
+      <StreakDots dots={game.dots} labels={game.dots.map(d => t(DAYS[d.wd]))} />
+      <div className="streak-level">
+        <b>{t('Level {0}', game.level.level)} · {t(game.level.tier)}</b>
+        <XpBar from={game.level.pct} to={game.level.pct} />
+        <span>{t('{0} XP to level {1}', fmtNum(game.level.toNext), game.level.level + 1)}</span>
+      </div>
+    </div> : <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => calendarSheet())}>
       <div className="row between">
         <div>
           <div className="row" style={{ gap: 7, fontSize: 22, fontWeight: 600, letterSpacing: '-.021em' }}>
@@ -190,5 +219,6 @@ export default function Home() {
         <Icon name="calendar" className="chev" style={{ fontSize: 20 }} />
       </div>
     </div>
+}
   </div>
 }

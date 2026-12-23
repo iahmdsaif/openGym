@@ -1675,4 +1675,11 @@ export default {
   'Champion': 'चैंपियन',
   'Titan': 'टाइटन',
   'Legend': 'लीजेंड',
+  '+{0} XP': '+{0} XP',
+  '{0} XP to level {1}': 'लेवल {1} तक {0} XP',
+  'Streak freezes: {0}': 'स्ट्रीक फ़्रीज़: {0}',
+  'Weekly goal reached!': 'साप्ताहिक लक्ष्य पूरा!',
+  'Streak freeze earned': 'स्ट्रीक फ़्रीज़ मिला',
+  'Best: {0}': 'सर्वश्रेष्ठ: {0}',
+  '{0} more this week to keep your streak': 'स्ट्रीक बनाए रखने के लिए इस हफ़्ते {0} और',
 }

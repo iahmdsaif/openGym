@@ -23,6 +23,7 @@ import {
 import { Button, Segmented, SelectRow } from '../components/ui.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { isWarmupRow } from '../lib/workout-model.js'
+import { gamifyOn, gamifySummary } from '../lib/gamify.js'
 
 // Which muscles the training in a window actually hit — and, the point of the card,
 // which ones it keeps missing. Shading is relative within the window (lib/muscles.js).
@@ -424,6 +425,7 @@ export default function Stats() {
   // hover whenever `points` changes identity, so a chart array rebuilt on every render made the
   // tooltip vanish under your finger the moment anything else on this screen re-rendered.
   // Memoising only the .map() would not have helped — its dependency was itself rebuilt each time.
+  const game = useMemo(() => (gamifyOn(S) ? gamifySummary(S) : null), [S])
   const e1Pts = useMemo(
     () => (curEx && curMode === 'reps' ? e1rmSeries(S, curEx) : []),
     [S, curEx, curMode],
@@ -456,7 +458,13 @@ export default function Stats() {
     <div className="tiles">
       <div className="tile"><div className="l"><Icon name="dumbbell" />{t('Workouts')}</div><div className="v">{workouts.length}</div></div>
       <div className="tile"><div className="l"><Icon name="calendar" />{t('This month')}</div><div className="v">{monthW}</div></div>
-      <div className="tile"><div className="l"><Icon name="flame" />{t('Week streak')}</div><div className="v">{streakWeeks(S)}</div></div>
+      {game
+        ? <div className="tile"><div className="l"><Icon name="flame" />{t('Week streak')}</div>
+          <div className="v">{game.streak.current}
+            {game.streak.freezes > 0 && <span className="streak-freezes" style={{ marginInlineStart: 8, verticalAlign: 'middle' }} title={t('Streak freezes: {0}', game.streak.freezes)}><Icon name="shield" />{game.streak.freezes}</span>}
+          </div>
+          <div className="muted small" style={{ marginTop: 3 }}>{t('Best: {0}', game.streak.best)} · {t('Level {0}', game.level.level)}</div></div>
+        : <div className="tile"><div className="l"><Icon name="flame" />{t('Week streak')}</div><div className="v">{streakWeeks(S)}</div></div>}
       <div className="tile"><div className="l"><Icon name="scale" />{t('Weight 30d')}</div><div className="v" style={{ fontSize: 22, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div></div>
 
     </div>

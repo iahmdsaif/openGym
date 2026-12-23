@@ -1675,4 +1675,11 @@ export default {
   'Champion': '챔피언',
   'Titan': '타이탄',
   'Legend': '레전드',
+  '+{0} XP': '+{0} XP',
+  '{0} XP to level {1}': '레벨 {1}까지 {0} XP',
+  'Streak freezes: {0}': '연속 기록 보호권: {0}',
+  'Weekly goal reached!': '주간 목표 달성!',
+  'Streak freeze earned': '연속 기록 보호권 획득',
+  'Best: {0}': '최고: {0}',
+  '{0} more this week to keep your streak': '연속 기록 유지를 위해 이번 주 {0}회 더',
 }

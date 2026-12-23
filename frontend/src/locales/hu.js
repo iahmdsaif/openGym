@@ -1678,4 +1678,11 @@ export default {
   'Champion': 'Bajnok',
   'Titan': 'Titán',
   'Legend': 'Legenda',
+  '+{0} XP': '+{0} XP',
+  '{0} XP to level {1}': '{0} XP a(z) {1}. szintig',
+  'Streak freezes: {0}': 'Sorozatfagyasztások: {0}',
+  'Weekly goal reached!': 'Heti cél teljesítve!',
+  'Streak freeze earned': 'Sorozatfagyasztás megszerezve',
+  'Best: {0}': 'Legjobb: {0}',
+  '{0} more this week to keep your streak': 'Még {0} ezen a héten a sorozatért',
 }

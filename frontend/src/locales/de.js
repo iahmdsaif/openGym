@@ -1695,4 +1695,11 @@ export default {
   'Champion': 'Champion',
   'Titan': 'Titan',
   'Legend': 'Legende',
+  '+{0} XP': '+{0} XP',
+  '{0} XP to level {1}': '{0} XP bis Level {1}',
+  'Streak freezes: {0}': 'Serien-Freezes: {0}',
+  'Weekly goal reached!': 'Wochenziel erreicht!',
+  'Streak freeze earned': 'Serien-Freeze verdient',
+  'Best: {0}': 'Bestwert: {0}',
+  '{0} more this week to keep your streak': 'Noch {0} diese Woche für deine Serie',
 }

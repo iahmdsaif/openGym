@@ -165,7 +165,7 @@ export function totalXP(S, now = new Date(), streak = streakInfo(S, now)) {
 
 // ------------------------------------------------------------------ levels --
 // A steepening curve: level n → n+1 costs 200 + 100·n XP (300, 400, 500, …), so the first levels
-// come within a workout or two and level 30 is roughly a year of three sessions a week.
+// come within a workout or two and level 30 is most of a year of three full sessions a week.
 export const xpForLevel = level => { const n = Math.max(1, Math.floor(level)) - 1; return 200 * n + 50 * n * (n + 1) }
 export const tierOf = level => TIERS.reduce((best, tier) => (level >= tier.from ? tier : best), TIERS[0])
 

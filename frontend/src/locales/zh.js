@@ -1675,4 +1675,11 @@ export default {
   'Champion': '冠军',
   'Titan': '泰坦',
   'Legend': '传奇',
+  '+{0} XP': '+{0} XP',
+  '{0} XP to level {1}': '距离 {1} 级还差 {0} XP',
+  'Streak freezes: {0}': '连续记录保护：{0}',
+  'Weekly goal reached!': '本周目标达成！',
+  'Streak freeze earned': '获得连续记录保护',
+  'Best: {0}': '最佳：{0}',
+  '{0} more this week to keep your streak': '本周再练 {0} 次即可保持连续记录',
 }

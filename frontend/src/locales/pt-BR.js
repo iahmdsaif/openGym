@@ -1011,6 +1011,9 @@ export const PT_BR_OVERRIDES = {
   'Motivation features': 'Recursos de motivação',
   'Weekly streak, XP, levels and celebrations after a workout.': 'Sequência semanal, XP, níveis e comemorações após o treino.',
   'Level up!': 'Subiu de nível!',
+  'Weekly goal reached!': 'Meta semanal atingida!',
+  'Streak freeze earned': 'Congelamento de sequência conquistado',
+  'Streak freezes: {0}': 'Congelamentos de sequência: {0}',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

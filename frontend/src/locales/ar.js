@@ -1728,4 +1728,11 @@ export default {
   'Champion': 'بطل',
   'Titan': 'عملاق',
   'Legend': 'أسطورة',
+  '+{0} XP': '+{0} XP',
+  '{0} XP to level {1}': '{0} XP حتى المستوى {1}',
+  'Streak freezes: {0}': 'تجميدات السلسلة: {0}',
+  'Weekly goal reached!': 'تحقق هدف الأسبوع!',
+  'Streak freeze earned': 'حصلت على تجميد للسلسلة',
+  'Best: {0}': 'الأفضل: {0}',
+  '{0} more this week to keep your streak': '{0} أخرى هذا الأسبوع للحفاظ على السلسلة',
 }

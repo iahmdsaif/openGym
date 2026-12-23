@@ -1675,4 +1675,11 @@ export default {
   'Champion': 'Şampiyon',
   'Titan': 'Titan',
   'Legend': 'Efsane',
+  '+{0} XP': '+{0} XP',
+  '{0} XP to level {1}': 'Seviye {1} için {0} XP',
+  'Streak freezes: {0}': 'Seri dondurma: {0}',
+  'Weekly goal reached!': 'Haftalık hedef tamam!',
+  'Streak freeze earned': 'Seri dondurma kazanıldı',
+  'Best: {0}': 'En iyi: {0}',
+  '{0} more this week to keep your streak': 'Seriyi korumak için bu hafta {0} tane daha',
 }

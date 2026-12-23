@@ -1686,4 +1686,11 @@ export default {
   'Champion': 'แชมเปี้ยน',
   'Titan': 'ไททัน',
   'Legend': 'ตำนาน',
+  '+{0} XP': '+{0} XP',
+  '{0} XP to level {1}': 'อีก {0} XP ถึงเลเวล {1}',
+  'Streak freezes: {0}': 'ตัวช่วยรักษาสตรีค: {0}',
+  'Weekly goal reached!': 'ถึงเป้าหมายประจำสัปดาห์แล้ว!',
+  'Streak freeze earned': 'ได้รับตัวช่วยรักษาสตรีค',
+  'Best: {0}': 'ดีที่สุด: {0}',
+  '{0} more this week to keep your streak': 'อีก {0} ครั้งในสัปดาห์นี้เพื่อรักษาสตรีค',
 }

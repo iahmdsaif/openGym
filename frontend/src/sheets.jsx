@@ -51,6 +51,8 @@ import { stampWorkout } from './lib/sync-merge.js'
 import { weeklyWeights } from './lib/bodyweight.js'
 import { workoutText } from './lib/workout-text.js'
 import { copyText } from './lib/clipboard.js'
+import { gamifyOn, workoutReward, celebrationsDue, markCelebrated } from './lib/gamify.js'
+import { Confetti, CountUp, XpBar, Burst, LevelUp, reducedMotion } from './components/Celebrate.jsx'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -2601,11 +2603,50 @@ export function exitWorkoutEdit(onExit = () => nav('/history')) {
   </>, { kind: 'center' })
 }
 
-function FinishSummary({ w, prs, e1prs = [], close }) {
+// What the motivation features add to the finish screen (lib/gamify.js workoutReward): the XP the
+// workout earned with the bar towards the next level filling, and the streak ticking up when
+// this workout met the weekly goal. `due` says which moments have not been celebrated yet — a
+// streak already shown for that week is stated, not counted up again.
+function FinishReward({ reward, due }) {
+  const { before, after } = reward
+  return <div className="reward">
+    <div className="reward-top">
+      <span className="reward-xp"><CountUp to={reward.xp} format={n => t('+{0} XP', fmtNum(n))} /></span>
+    </div>
+    <XpBar from={before.pct} to={after.pct} levelUp={reward.levelUp} />
+    <div className="reward-sub">
+      <b>{t('Level {0}', after.level)} · {t(after.tier)}</b>
+      <span>{t('{0} XP to level {1}', fmtNum(after.toNext), after.level + 1)}</span>
+    </div>
+    {reward.streakGrew && <div className="reward-streak">
+      <Burst><span className="flame"><Icon name="flame" /></span></Burst>
+      <div>
+        <div className="n"><CountUp from={due.streak ? reward.streakBefore : reward.streakAfter} to={reward.streakAfter} ms={700} delay={500} format={n => t('{0} week streak', n)} /></div>
+        <div className="s">{t('Weekly goal reached!')}{reward.freezeEarned ? ' · ' + t('Streak freeze earned') : ''}</div>
+      </div>
+    </div>}
+  </div>
+}
+// The level-up fanfare: a rising arpeggio, longer than the finish beeps it follows.
+const levelUpSound = () => {
+  [523, 659, 784, 1047].forEach((f, i) => beep(snd(), f, i === 3 ? 0.45 : 0.14, i * 0.13))
+  vibrate([60, 40, 60, 40, 180])
+}
+function FinishSummary({ w, prs, e1prs = [], reward = null, due = {}, close }) {
   const st = useStore(s => s.S)
+  const [levelUp, setLevelUp] = useState(false)
+  // The level-up takes the whole screen, after the XP bar has had its run to the end.
+  useEffect(() => {
+    if (!reward || !due.levelUp) return
+    const tm = setTimeout(() => { setLevelUp(true); levelUpSound() }, reducedMotion() ? 400 : 1500)
+    return () => clearTimeout(tm)
+  }, [])
   return <div style={{ textAlign: 'center', padding: '8px 0' }}>
+    {reward && (prs.length > 0 || e1prs.length > 0) && <Confetti />}
+    {levelUp && <LevelUp level={reward.after.level} tier={reward.after.tier} onClose={() => setLevelUp(false)} />}
     <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="trophy" /></div>
     <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
+    {reward && <FinishReward reward={reward} due={due} />}
     <div className="tiles" style={{ textAlign: 'start' }}>
       <div className="tile"><div className="l">{t('Duration')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtDur(w.end - w.start)}</div></div>
       <div className="tile"><div className="l">{t('Volume')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtVol(w.vol, st.unit)}</div></div>
@@ -2684,5 +2725,15 @@ function doFinishWorkout() {
   useStore.getState().autoBackupNow()
   useUI.getState().stopRest()
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
-  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} close={close} />, { kind: 'center', locked: true })
+  // Motivation features: what this workout earned, read off the history it is now part of, and
+  // which of its moments are still owed. Marked as celebrated here, before the sheet opens, so
+  // a reload in the middle of it cannot show them a second time.
+  let reward = null, due = {}
+  if (gamifyOn(S())) {
+    reward = workoutReward(S(), shown)
+    due = celebrationsDue(S(), reward)
+    if (due.levelUp || due.streak) update(s => { s.celebrated = markCelebrated(s, reward) })
+    if (prs.length || e1prs.length) { beep(snd(), 1568, 0.12, 0.72); beep(snd(), 2093, 0.25, 0.84); vibrate([40, 60, 40]) }
+  }
+  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} reward={reward} due={due} close={close} />, { kind: 'center', locked: true })
 }
