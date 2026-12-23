@@ -2057,7 +2057,7 @@ paths:
                         - $ref: '#/components/schemas/SocialEvent'
                         - type: object
                           properties:
-                            name: { type: string, description: Display name of whose event it is. }
+                            who: { type: string, description: Display name of whose event it is. }
                             me: { type: boolean }
         '401': { $ref: '#/components/responses/Unauthorized' }
 

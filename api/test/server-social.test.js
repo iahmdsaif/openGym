@@ -67,7 +67,7 @@ test('sharing is reciprocal, carries only what was published, and can be taken d
   const seen = (await get(h, one)).body;
   assert.equal(seen.sharing, true);
   assert.deepEqual(seen.people.map(p => [p.name, p.me, p.card.level, p.card.weekXp]), [['One', true, 9, 120], ['Two', false, 5, 300]]);
-  assert.deepEqual(seen.feed.map(e => [e.name, e.kind]).sort(), [['One', 'workout'], ['Two', 'pr'], ['Two', 'workout']]);
+  assert.deepEqual(seen.feed.map(e => [e.who, e.kind]).sort(), [['One', 'workout'], ['Two', 'pr'], ['Two', 'workout']]);
   // Nothing of Two's state file, nor of the extra keys it sent, is anywhere in the answer or on disk.
   const stored = fs.readFileSync(path.join(h.dataDir, 'social.json'), 'utf8');
   for (const text of [JSON.stringify(seen), stored]) for (const leak of ['91.3', 'knee', 'abc', 'bodyweight', 'media', 'note']) assert.ok(!text.includes(leak), leak);
@@ -79,7 +79,7 @@ test('sharing is reciprocal, carries only what was published, and can be taken d
 
   assert.deepEqual((await put(h, two, { share: false })).body, { ok: true, sharing: false });
   assert.deepEqual((await get(h, one)).body.people.map(p => p.name), ['One']);
-  assert.deepEqual((await get(h, one)).body.feed.map(e => e.name), ['One']);
+  assert.deepEqual((await get(h, one)).body.feed.map(e => e.who), ['One']);
 });
 
 test('deleting an account takes what it published with it', async t => {

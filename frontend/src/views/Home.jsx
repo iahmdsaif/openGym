@@ -220,5 +220,20 @@ export default function Home() {
       </div>
     </div>
 }
+
+    {/* Friends (views/Friends.jsx): the others on this server who share, opt-in. Only where there
+        is a server to share through, and only with the motivation features on. */}
+    {game && user && <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => nav('/friends'))}>
+      <div className="row between">
+        <div className="row" style={{ gap: 9 }}>
+          <span className="lrow-i" style={{ background: 'var(--orange)' }}><Icon name="trophy" /></span>
+          <div>
+            <div className="lbl2">{t('Friends')}</div>
+            <div className="ttl">{t('Leaderboard and activity')}</div>
+          </div>
+        </div>
+        <Icon name="chevronRight" className="chev" />
+      </div>
+    </div>}
   </div>
 }

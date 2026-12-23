@@ -94,7 +94,7 @@ export function listing(store, users, viewerId) {
   if (!store[viewerId]) return { sharing: false, others: live.filter(u => u.id !== viewerId).length, people: [], feed: [] };
   const people = live.map(u => ({ name: str(u.name, 60), me: u.id === viewerId, at: store[u.id].at, card: store[u.id].card }));
   const feed = live
-    .flatMap(u => store[u.id].events.map(e => ({ ...e, name: str(u.name, 60), me: u.id === viewerId })))
+    .flatMap(u => store[u.id].events.map(e => ({ ...e, who: str(u.name, 60), me: u.id === viewerId })))
     .sort((a, b) => b.t - a.t).slice(0, FEED_MAX);
   return { sharing: true, others: people.length - 1, people, feed };
 }

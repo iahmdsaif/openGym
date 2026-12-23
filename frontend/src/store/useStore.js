@@ -185,6 +185,10 @@ export const DEF = {
   // latest week (its week key) whose streak tick was shown. A sync keeps the further-along value
   // of each (lib/sync-merge.js).
   gamify: true, celebrated: { level: 0, week: '' },
+  // Friends (lib/social.js): whether this profile shares its card and recent events with the
+  // others on its server, and whether it wants a push for their PRs. Sharing is opt-in — off
+  // until switched on under Friends — and nothing is published while it is off.
+  share: false, shareNotify: true,
 }
 const clone = o => JSON.parse(JSON.stringify(o))
 

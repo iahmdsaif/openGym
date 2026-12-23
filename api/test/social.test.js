@@ -65,7 +65,8 @@ test('you see the others only while you share, and never a disabled or a silent 
   assert.equal(seen.sharing, true);
   assert.equal(seen.others, 1);
   assert.deepEqual(seen.people.map(p => [p.name, p.me, p.card.level]), [['Ann', true, 7], ['Bo', false, 3]]);
-  assert.deepEqual(seen.feed.map(e => [e.name, e.id, e.me]), [['Bo', 'p9', false], ['Ann', 'w1', true]]);
+  assert.deepEqual(seen.feed.map(e => [e.who, e.id, e.me]), [['Bo', 'p9', false], ['Ann', 'w1', true]]);
+  assert.equal(seen.feed[1].name, 'Push', 'a workout keeps its own name next to whose it is');
   // Nothing identifies an account beyond its display name.
   assert.ok(!JSON.stringify(seen).includes('"uid"') && !('id' in seen.people[0]));
   assert.equal(unpublish(store, 'a'), true);
