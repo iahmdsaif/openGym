@@ -1682,4 +1682,13 @@ export default {
   'Streak freeze earned': '获得连续记录保护',
   'Best: {0}': '最佳：{0}',
   '{0} more this week to keep your streak': '本周再练 {0} 次即可保持连续记录',
+  'Achievements': '成就',
+  '{0} of {1} unlocked': '已解锁 {0} / {1}',
+  'New achievement: {0}': '新成就：{0}',
+  'Level': '等级',
+  'Different exercises': '不同的动作',
+  'Early bird': '早起鸟',
+  'Night owl': '夜猫子',
+  'Workouts started before 7 am': '早上 7 点前开始的训练',
+  'Workouts started after 9 pm': '晚上 9 点后开始的训练',
 }

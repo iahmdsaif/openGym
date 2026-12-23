@@ -1682,4 +1682,13 @@ export default {
   'Streak freeze earned': 'Seri dondurma kazanıldı',
   'Best: {0}': 'En iyi: {0}',
   '{0} more this week to keep your streak': 'Seriyi korumak için bu hafta {0} tane daha',
+  'Achievements': 'Başarılar',
+  '{0} of {1} unlocked': '{1} başarıdan {0} tanesi açıldı',
+  'New achievement: {0}': 'Yeni başarı: {0}',
+  'Level': 'Seviye',
+  'Different exercises': 'Farklı egzersizler',
+  'Early bird': 'Erkenci kuş',
+  'Night owl': 'Gece kuşu',
+  'Workouts started before 7 am': 'Sabah 7\'den önce başlayan antrenmanlar',
+  'Workouts started after 9 pm': 'Akşam 9\'dan sonra başlayan antrenmanlar',
 }

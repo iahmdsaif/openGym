@@ -24,6 +24,8 @@ import { Button, Segmented, SelectRow } from '../components/ui.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { isWarmupRow } from '../lib/workout-model.js'
 import { gamifyOn, gamifySummary } from '../lib/gamify.js'
+import { achievements } from '../lib/achievements.js'
+import Achievements from '../components/Achievements.jsx'
 
 // Which muscles the training in a window actually hit — and, the point of the card,
 // which ones it keeps missing. Shading is relative within the window (lib/muscles.js).
@@ -426,6 +428,7 @@ export default function Stats() {
   // tooltip vanish under your finger the moment anything else on this screen re-rendered.
   // Memoising only the .map() would not have helped — its dependency was itself rebuilt each time.
   const game = useMemo(() => (gamifyOn(S) ? gamifySummary(S) : null), [S])
+  const badges = useMemo(() => (gamifyOn(S) ? achievements(S) : null), [S])
   const e1Pts = useMemo(
     () => (curEx && curMode === 'reps' ? e1rmSeries(S, curEx) : []),
     [S, curEx, curMode],
@@ -478,6 +481,8 @@ export default function Stats() {
         onDay={iso => { const ws = workouts.filter(w => workoutDay(w) === iso); if (ws.length === 1) workoutDetailSheet(ws[0]); else if (ws.length) calendarSheet(iso) }}
       />
     </div>
+
+    {badges && <Achievements list={badges} />}
 
     {workouts.length > 0 && <MuscleBalance S={S} />}
     {workouts.length > 0 && <div className="card row between" style={{ alignItems: 'center', gap: 12 }}>

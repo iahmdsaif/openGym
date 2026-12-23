@@ -1693,4 +1693,13 @@ export default {
   'Streak freeze earned': 'ได้รับตัวช่วยรักษาสตรีค',
   'Best: {0}': 'ดีที่สุด: {0}',
   '{0} more this week to keep your streak': 'อีก {0} ครั้งในสัปดาห์นี้เพื่อรักษาสตรีค',
+  'Achievements': 'ความสำเร็จ',
+  '{0} of {1} unlocked': 'ปลดล็อกแล้ว {0} จาก {1}',
+  'New achievement: {0}': 'ความสำเร็จใหม่: {0}',
+  'Level': 'เลเวล',
+  'Different exercises': 'ท่าออกกำลังกายที่แตกต่าง',
+  'Early bird': 'นกตื่นเช้า',
+  'Night owl': 'นกฮูกกลางคืน',
+  'Workouts started before 7 am': 'การออกกำลังกายที่เริ่มก่อน 7 โมงเช้า',
+  'Workouts started after 9 pm': 'การออกกำลังกายที่เริ่มหลัง 3 ทุ่ม',
 }

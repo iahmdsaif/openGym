@@ -1682,4 +1682,13 @@ export default {
   'Streak freeze earned': 'Gel de série gagné',
   'Best: {0}': 'Record : {0}',
   '{0} more this week to keep your streak': 'Encore {0} cette semaine pour garder ta série',
+  'Achievements': 'Succès',
+  '{0} of {1} unlocked': '{0} sur {1} débloqués',
+  'New achievement: {0}': 'Nouveau succès : {0}',
+  'Level': 'Niveau',
+  'Different exercises': 'Exercices différents',
+  'Early bird': 'Lève-tôt',
+  'Night owl': 'Oiseau de nuit',
+  'Workouts started before 7 am': 'Séances commencées avant 7 h',
+  'Workouts started after 9 pm': 'Séances commencées après 21 h',
 }

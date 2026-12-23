@@ -1682,4 +1682,13 @@ export default {
   'Streak freeze earned': 'स्ट्रीक फ़्रीज़ मिला',
   'Best: {0}': 'सर्वश्रेष्ठ: {0}',
   '{0} more this week to keep your streak': 'स्ट्रीक बनाए रखने के लिए इस हफ़्ते {0} और',
+  'Achievements': 'उपलब्धियाँ',
+  '{0} of {1} unlocked': '{1} में से {0} अनलॉक',
+  'New achievement: {0}': 'नई उपलब्धि: {0}',
+  'Level': 'लेवल',
+  'Different exercises': 'अलग-अलग व्यायाम',
+  'Early bird': 'सुबह का पंछी',
+  'Night owl': 'रात का उल्लू',
+  'Workouts started before 7 am': 'सुबह 7 बजे से पहले शुरू किए गए वर्कआउट',
+  'Workouts started after 9 pm': 'रात 9 बजे के बाद शुरू किए गए वर्कआउट',
 }

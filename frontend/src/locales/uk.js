@@ -1679,4 +1679,13 @@ export default {
   'Streak freeze earned': 'Отримано заморозку серії',
   'Best: {0}': 'Рекорд: {0}',
   '{0} more this week to keep your streak': 'Ще {0} цього тижня, щоб зберегти серію',
+  'Achievements': 'Досягнення',
+  '{0} of {1} unlocked': 'Відкрито {0} з {1}',
+  'New achievement: {0}': 'Нове досягнення: {0}',
+  'Level': 'Рівень',
+  'Different exercises': 'Різні вправи',
+  'Early bird': 'Жайворонок',
+  'Night owl': 'Сова',
+  'Workouts started before 7 am': 'Тренування, розпочаті до 7:00',
+  'Workouts started after 9 pm': 'Тренування, розпочаті після 21:00',
 }

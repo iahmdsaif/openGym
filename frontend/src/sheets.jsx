@@ -52,6 +52,7 @@ import { weeklyWeights } from './lib/bodyweight.js'
 import { workoutText } from './lib/workout-text.js'
 import { copyText } from './lib/clipboard.js'
 import { gamifyOn, workoutReward, celebrationsDue, markCelebrated } from './lib/gamify.js'
+import { achievementsUnlockedBy } from './lib/achievements.js'
 import { Confetti, CountUp, XpBar, Burst, LevelUp, reducedMotion } from './components/Celebrate.jsx'
 
 const S = () => useStore.getState().S
@@ -2607,7 +2608,7 @@ export function exitWorkoutEdit(onExit = () => nav('/history')) {
 // workout earned with the bar towards the next level filling, and the streak ticking up when
 // this workout met the weekly goal. `due` says which moments have not been celebrated yet — a
 // streak already shown for that week is stated, not counted up again.
-function FinishReward({ reward, due }) {
+function FinishReward({ reward, due, badges = [] }) {
   const { before, after } = reward
   return <div className="reward">
     <div className="reward-top">
@@ -2625,6 +2626,11 @@ function FinishReward({ reward, due }) {
         <div className="s">{t('Weekly goal reached!')}{reward.freezeEarned ? ' · ' + t('Streak freeze earned') : ''}</div>
       </div>
     </div>}
+    {badges.length > 0 && <div className="reward-badges">
+      {badges.map((b, i) => <div key={b.id} className="reward-badge" style={{ animationDelay: 0.9 + i * 0.15 + 's' }}>
+        <Icon name="medal" />{t('New achievement: {0}', t(b.name) + '\u00a0·\u00a0' + fmtNum(b.tier))}
+      </div>)}
+    </div>}
   </div>
 }
 // The level-up fanfare: a rising arpeggio, longer than the finish beeps it follows.
@@ -2632,7 +2638,7 @@ const levelUpSound = () => {
   [523, 659, 784, 1047].forEach((f, i) => beep(snd(), f, i === 3 ? 0.45 : 0.14, i * 0.13))
   vibrate([60, 40, 60, 40, 180])
 }
-function FinishSummary({ w, prs, e1prs = [], reward = null, due = {}, close }) {
+function FinishSummary({ w, prs, e1prs = [], reward = null, due = {}, badges = [], close }) {
   const st = useStore(s => s.S)
   const [levelUp, setLevelUp] = useState(false)
   // The level-up takes the whole screen, after the XP bar has had its run to the end.
@@ -2642,11 +2648,11 @@ function FinishSummary({ w, prs, e1prs = [], reward = null, due = {}, close }) {
     return () => clearTimeout(tm)
   }, [])
   return <div style={{ textAlign: 'center', padding: '8px 0' }}>
-    {reward && (prs.length > 0 || e1prs.length > 0) && <Confetti />}
+    {reward && (prs.length > 0 || e1prs.length > 0 || badges.length > 0) && <Confetti />}
     {levelUp && <LevelUp level={reward.after.level} tier={reward.after.tier} onClose={() => setLevelUp(false)} />}
     <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="trophy" /></div>
     <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
-    {reward && <FinishReward reward={reward} due={due} />}
+    {reward && <FinishReward reward={reward} due={due} badges={badges} />}
     <div className="tiles" style={{ textAlign: 'start' }}>
       <div className="tile"><div className="l">{t('Duration')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtDur(w.end - w.start)}</div></div>
       <div className="tile"><div className="l">{t('Volume')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtVol(w.vol, st.unit)}</div></div>
@@ -2728,12 +2734,13 @@ function doFinishWorkout() {
   // Motivation features: what this workout earned, read off the history it is now part of, and
   // which of its moments are still owed. Marked as celebrated here, before the sheet opens, so
   // a reload in the middle of it cannot show them a second time.
-  let reward = null, due = {}
+  let reward = null, due = {}, badges = []
   if (gamifyOn(S())) {
     reward = workoutReward(S(), shown)
     due = celebrationsDue(S(), reward)
+    badges = achievementsUnlockedBy(S(), shown)
     if (due.levelUp || due.streak) update(s => { s.celebrated = markCelebrated(s, reward) })
     if (prs.length || e1prs.length) { beep(snd(), 1568, 0.12, 0.72); beep(snd(), 2093, 0.25, 0.84); vibrate([40, 60, 40]) }
   }
-  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} reward={reward} due={due} close={close} />, { kind: 'center', locked: true })
+  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} reward={reward} due={due} badges={badges} close={close} />, { kind: 'center', locked: true })
 }

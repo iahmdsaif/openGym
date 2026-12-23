@@ -1682,4 +1682,13 @@ export default {
   'Streak freeze earned': 'Protector de racha conseguido',
   'Best: {0}': 'Mejor: {0}',
   '{0} more this week to keep your streak': '{0} más esta semana para mantener la racha',
+  'Achievements': 'Logros',
+  '{0} of {1} unlocked': '{0} de {1} desbloqueados',
+  'New achievement: {0}': 'Nuevo logro: {0}',
+  'Level': 'Nivel',
+  'Different exercises': 'Ejercicios distintos',
+  'Early bird': 'Madrugador',
+  'Night owl': 'Noctámbulo',
+  'Workouts started before 7 am': 'Entrenamientos empezados antes de las 7:00',
+  'Workouts started after 9 pm': 'Entrenamientos empezados después de las 21:00',
 }

@@ -70,6 +70,10 @@ describe('finish screen — motivation features', () => {
     expect(document.body.querySelector('canvas.confetti')).toBeTruthy()
     expect(document.body.querySelector('.levelup')).toBeNull()
     expect(S().celebrated).toEqual({ level: 1, week: '2026-09-14' })
+    // The first workout and the first PR are achievements (lib/achievements.js).
+    expect([...reward.querySelectorAll('.reward-badge')].map(e => e.textContent.replace(/\u00a0/g, ' '))).toEqual([
+      'New achievement: Workouts · 1', 'New achievement: PRs · 1',
+    ])
   })
 
   it('takes the whole screen for a level-up, once, after the bar has run', () => {
@@ -106,6 +110,7 @@ describe('finish screen — motivation features', () => {
     act(() => { vi.advanceTimersByTime(3000) })
     expect(host.querySelector('.reward-xp').textContent).toBe('+110 XP')
     expect(host.querySelector('.reward-streak')).toBeNull()
+    expect(host.querySelector('.reward-badges')).toBeNull()               // and no tier crossed
     expect(document.body.querySelector('canvas.confetti')).toBeNull()      // no PR this time
   })
 

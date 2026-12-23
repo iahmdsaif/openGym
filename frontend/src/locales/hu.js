@@ -1685,4 +1685,13 @@ export default {
   'Streak freeze earned': 'Sorozatfagyasztás megszerezve',
   'Best: {0}': 'Legjobb: {0}',
   '{0} more this week to keep your streak': 'Még {0} ezen a héten a sorozatért',
+  'Achievements': 'Eredmények',
+  '{0} of {1} unlocked': '{0} / {1} feloldva',
+  'New achievement: {0}': 'Új eredmény: {0}',
+  'Level': 'Szint',
+  'Different exercises': 'Különböző gyakorlatok',
+  'Early bird': 'Korán kelő',
+  'Night owl': 'Éjjeli bagoly',
+  'Workouts started before 7 am': 'Reggel 7 előtt kezdett edzések',
+  'Workouts started after 9 pm': 'Este 9 után kezdett edzések',
 }

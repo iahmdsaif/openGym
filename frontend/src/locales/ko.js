@@ -1682,4 +1682,13 @@ export default {
   'Streak freeze earned': '연속 기록 보호권 획득',
   'Best: {0}': '최고: {0}',
   '{0} more this week to keep your streak': '연속 기록 유지를 위해 이번 주 {0}회 더',
+  'Achievements': '업적',
+  '{0} of {1} unlocked': '{1}개 중 {0}개 달성',
+  'New achievement: {0}': '새 업적: {0}',
+  'Level': '레벨',
+  'Different exercises': '서로 다른 운동',
+  'Early bird': '아침형',
+  'Night owl': '올빼미형',
+  'Workouts started before 7 am': '오전 7시 전에 시작한 운동',
+  'Workouts started after 9 pm': '오후 9시 이후에 시작한 운동',
 }

@@ -1735,4 +1735,13 @@ export default {
   'Streak freeze earned': 'حصلت على تجميد للسلسلة',
   'Best: {0}': 'الأفضل: {0}',
   '{0} more this week to keep your streak': '{0} أخرى هذا الأسبوع للحفاظ على السلسلة',
+  'Achievements': 'الإنجازات',
+  '{0} of {1} unlocked': '{0} من {1} مفتوحة',
+  'New achievement: {0}': 'إنجاز جديد: {0}',
+  'Level': 'المستوى',
+  'Different exercises': 'تمارين مختلفة',
+  'Early bird': 'طائر الصباح',
+  'Night owl': 'بومة الليل',
+  'Workouts started before 7 am': 'تمارين بدأت قبل 7 صباحًا',
+  'Workouts started after 9 pm': 'تمارين بدأت بعد 9 مساءً',
 }
