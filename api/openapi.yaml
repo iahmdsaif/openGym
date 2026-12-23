@@ -141,6 +141,12 @@ tags:
     description: Web Push (VAPID) subscriptions, rest-timer and test pushes
   - name: activity
     description: Live-workout presence heartbeat
+  - name: social
+    description: >-
+      Friends: opt-in sharing between the profiles of one instance. A profile that shares
+      publishes a small card (level, XP, streak, this week) and its recent workout and PR
+      events, both computed by its own client; the server stores and relays only that.
+      Body weight, photos, videos, notes and routines never leave a profile this way.
   - name: admin
     description: Admin dashboard — requires an admin session (`ADMIN_UIDS` or `admin:true`)
   - name: media
@@ -2013,6 +2019,103 @@ paths:
               schema: { $ref: '#/components/schemas/Ok' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /api/social:
+    get:
+      tags: [social]
+      operationId: getSocial
+      summary: The profiles that share, and their recent activity
+      description: |
+        Sharing is reciprocal. While the caller does not share, `people` and `feed` are
+        empty and only `others` (how many other profiles share) is told. Otherwise
+        `people` holds one entry per sharing profile, the caller included (`me: true`),
+        and `feed` their events, newest first (at most 60). No account id is exposed:
+        a profile is its display name.
+      responses:
+        '200':
+          description: What the caller may see.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sharing, others, people, feed]
+                properties:
+                  sharing: { type: boolean, description: Whether the caller shares. }
+                  others: { type: integer, description: Other profiles that share. }
+                  people:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        me: { type: boolean }
+                        at: { type: number, description: 'When this card was published, ms since epoch.' }
+                        card: { $ref: '#/components/schemas/SocialCard' }
+                  feed:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/SocialEvent'
+                        - type: object
+                          properties:
+                            name: { type: string, description: Display name of whose event it is. }
+                            me: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/social/me:
+    put:
+      tags: [social]
+      operationId: putSocialMe
+      summary: Publish your card and recent events, or take them down
+      description: |
+        `share: true` stores the card and replaces the caller's events with the ones
+        sent (at most 30 are kept), so an event that is no longer sent leaves the feed.
+        `share: false` removes everything the caller published. Unknown fields are
+        dropped and every number is clamped; nothing is read from the caller's state.
+
+        A `pr` event that was not announced before and is less than 6 hours old is sent
+        as a push to the other sharing profiles (the newest one only, per request),
+        unless they published `notify: false`. The first publish announces nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [share]
+              properties:
+                share: { type: boolean }
+                notify:
+                  type: boolean
+                  description: Whether the caller wants a push for the others' PRs. Default true.
+                card: { $ref: '#/components/schemas/SocialCard' }
+                events:
+                  type: array
+                  items: { $ref: '#/components/schemas/SocialEvent' }
+            example:
+              share: true
+              notify: true
+              card: { level: 7, xp: 3210, streak: 5, best: 9, freezes: 1, weekCount: 2, weekGoal: 3, weekXp: 640, weekEnd: 1756684800000, workouts: 41 }
+              events:
+                - { id: 'w:abc', t: 1756500000000, kind: workout, name: Push Day, sets: 14, xp: 290, prs: 1 }
+                - { id: 'p:abc:0025', t: 1756500000000, kind: pr, ex: '0025', exName: Barbell Bench Press, w: 82.5, unit: kg }
+      responses:
+        '200':
+          description: Stored, or taken down.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  sharing: { type: boolean }
+                  announced: { type: integer, description: PR events new to the server in this request. }
+        '400':
+          description: '`share` is missing or not a boolean.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /api/admin/users:
     get:
       tags: [admin]
@@ -2992,6 +3095,35 @@ components:
           example: { error: "that code is wrong, used or expired", code: "link-invalid" }
 
   schemas:
+    SocialCard:
+      type: object
+      description: What a profile shows of itself. All integers, clamped by the server.
+      properties:
+        level: { type: integer, minimum: 1 }
+        xp: { type: integer }
+        streak: { type: integer, description: Weekly-goal streak, in weeks. }
+        best: { type: integer, description: Longest streak so far. }
+        freezes: { type: integer, description: Streak freezes held. }
+        weekCount: { type: integer, description: Workouts in the publisher's current week. }
+        weekGoal: { type: integer, minimum: 1, description: Workouts planned per week. }
+        weekXp: { type: integer, description: XP earned in the publisher's current week. }
+        weekEnd: { type: number, description: 'When that week ends, ms since epoch. Past it, the week figures are stale.' }
+        workouts: { type: integer, description: Workouts logged in total. }
+    SocialEvent:
+      type: object
+      required: [id, t, kind]
+      properties:
+        id: { type: string, maxLength: 80, description: Stable per event; a PR is announced once per id. }
+        t: { type: number, description: 'When it happened, ms since epoch.' }
+        kind: { type: string, enum: [workout, pr] }
+        name: { type: string, maxLength: 60, description: '`workout`: the session name.' }
+        sets: { type: integer, description: '`workout`: completed work sets.' }
+        xp: { type: integer, description: '`workout`: XP earned.' }
+        prs: { type: integer, description: '`workout`: PRs in it.' }
+        ex: { type: string, description: '`pr`: exercise id.' }
+        exName: { type: string, maxLength: 80, description: '`pr`: exercise name, English.' }
+        w: { type: number, description: '`pr`: the lift, 0 when unloaded.' }
+        unit: { type: string, enum: [kg, lb] }
     Error:
       type: object
       required: [error]

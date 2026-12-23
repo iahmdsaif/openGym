@@ -6,6 +6,7 @@ const COPY = {
     dayFallbackTitle: 'Workout planned today',
     dayRoutineSuffix: 'today',
     dayBody: "It's on your plan — let's go 💪",
+    prTitle: name => `${name} hit a new PR 🏆`,
   },
   'pt-BR': {
     restTitle: 'Descanso terminado 💪',
@@ -14,6 +15,7 @@ const COPY = {
     dayFallbackTitle: 'Treino planejado para hoje',
     dayRoutineSuffix: 'hoje',
     dayBody: 'Está no seu plano — vamos treinar 💪',
+    prTitle: name => `${name} bateu um novo recorde 🏆`,
   },
 };
 
@@ -37,4 +39,11 @@ export function dayReminderPush(lang, routine) {
     body: copy.dayBody,
     tag: 'day-reminder',
   };
+}
+
+// A friend's PR (social.js): who, and — when the lift was loaded — what and how much. One tag
+// per person, so two PRs from one session leave one notification, the latest.
+export function friendPrPush(lang, name, ev) {
+  const lift = [ev?.exName, ev?.w > 0 ? `${ev.w} ${ev.unit}` : ''].filter(Boolean).join(' · ');
+  return { title: copyFor(lang).prTitle(name || 'openGym'), body: lift, tag: 'friend-pr-' + String(name || '').slice(0, 40) };
 }

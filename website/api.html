@@ -218,6 +218,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <a class="side-link" href="#data"><b>Data</b><span>State sync</span></a>
   <a class="side-link" href="#push"><b>Push</b><span>Notifications &amp; rest timer</span></a>
   <a class="side-link" href="#activity"><b>Activity</b><span>Live presence</span></a>
+  <a class="side-link" href="#social"><b>Friends</b><span>Opt-in sharing: leaderboard &amp; feed</span></a>
   <a class="side-link" href="#media"><b>Media</b><span>Photos &amp; videos of your exercises &amp; workouts</span></a>
   <a class="side-link" href="#coach"><b>AI Coach</b><span>Plans, reviews, debriefs</span></a>
   <a class="side-link" href="#admin"><b>Admin</b><span>Users, invites, audit log, Coach</span></a>
@@ -243,7 +244,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <p class="api-facts">
     <span>OpenAPI 3.1.0</span>
     <span>openGym v1.3.9</span>
-    <span>69 endpoints</span>
+    <span>71 endpoints</span>
     <span>AGPL-3.0-or-later</span>
   </p>
 
@@ -1865,6 +1866,127 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
 </section>
 
+<section class="api-sec" id="social">
+  <h2>Friends</h2>
+  <p class="sub">Friends: opt-in sharing between the profiles of one instance. A profile that shares publishes a small card (level, XP, streak, this week) and its recent workout and PR events, both computed by its own client; the server stores and relays only that. Body weight, photos, videos, notes and routines never leave a profile this way.</p>
+  <div class="eps">
+
+<details class="ep" id="op-getSocial">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/social</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The profiles that share, and their recent activity</span>
+  </summary>
+  <div class="ep-body">
+<p>Sharing is reciprocal. While the caller does not share, <code>people</code> and <code>feed</code> are empty and only <code>others</code> (how many other profiles share) is told. Otherwise <code>people</code> holds one entry per sharing profile, the caller included (<code>me: true</code>), and <code>feed</code> their events, newest first (at most 60). No account id is exposed: a profile is its display name.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session — the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">What the caller may see.<span class="r-sig">{ sharing: boolean, others: integer, people: object[], feed: object[] }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-putSocialMe">
+  <summary>
+    <span class="m put">PUT</span>
+    <span class="ep-path"><code>/api/social/me</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Publish your card and recent events, or take them down</span>
+  </summary>
+  <div class="ep-body">
+<p><code>share: true</code> stores the card and replaces the caller's events with the ones sent (at most 30 are kept), so an event that is no longer sent leaves the feed. <code>share: false</code> removes everything the caller published. Unknown fields are dropped and every number is clamped; nothing is read from the caller's state.</p>
+<p>A <code>pr</code> event that was not announced before and is less than 6 hours old is sent as a push to the other sharing profiles (the newest one only, per request), unless they published <code>notify: false</code>. The first publish announces nothing.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session — the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">share<em class="p-req" title="required">required</em></span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">notify</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">Whether the caller wants a push for the others' PRs. Default true.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">card</span>
+    <span class="p-type"><a href="#schema-SocialCard">SocialCard</a></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">events</span>
+    <span class="p-type"><a href="#schema-SocialEvent">SocialEvent</a>[]</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+<pre><code>{
+  &quot;share&quot;: true,
+  &quot;notify&quot;: true,
+  &quot;card&quot;: {
+    &quot;level&quot;: 7,
+    &quot;xp&quot;: 3210,
+    &quot;streak&quot;: 5,
+    &quot;best&quot;: 9,
+    &quot;freezes&quot;: 1,
+    &quot;weekCount&quot;: 2,
+    &quot;weekGoal&quot;: 3,
+    &quot;weekXp&quot;: 640,
+    &quot;weekEnd&quot;: 1756684800000,
+    &quot;workouts&quot;: 41
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: &quot;w:abc&quot;,
+      &quot;t&quot;: 1756500000000,
+      &quot;kind&quot;: &quot;workout&quot;,
+      &quot;name&quot;: &quot;Push Day&quot;,
+      &quot;sets&quot;: 14,
+      &quot;xp&quot;: 290,
+      &quot;prs&quot;: 1
+    },
+    {
+      &quot;id&quot;: &quot;p:abc:0025&quot;,
+      &quot;t&quot;: 1756500000000,
+      &quot;kind&quot;: &quot;pr&quot;,
+      &quot;ex&quot;: &quot;0025&quot;,
+      &quot;exName&quot;: &quot;Barbell Bench Press&quot;,
+      &quot;w&quot;: 82.5,
+      &quot;unit&quot;: &quot;kg&quot;
+    }
+  ]
+}</code></pre>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Stored, or taken down.<span class="r-sig">{ ok: boolean, sharing: boolean, announced: integer }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc"><code>share</code> is missing or not a boolean.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+  </div>
+</section>
+
 <section class="api-sec" id="media">
   <h2>Media</h2>
   <p class="sub">The photo, GIF or video of a user's own custom exercise, and the photos and videos attached to a logged workout. Stored per profile (one quota for both) and named by the SHA-256 of its bytes; the state only carries a <code>MediaRef</code>. Every route here is a 404 when the instance runs with <code>MEDIA_UPLOADS=0</code>.</p>
@@ -3140,6 +3262,137 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
        is <b>representative, not enforced</b> — the server stores it opaquely and the app
        grows it over time.</p>
     <div class="eps">
+
+<details class="ep sch" id="schema-SocialCard">
+  <summary>
+    <span class="sch-name"><code>SocialCard</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">What a profile shows of itself.</span>
+  </summary>
+  <div class="ep-body">
+<p>All integers, clamped by the server.</p>
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">level</span>
+    <span class="p-type">integer <span class="p-hint">(1&ndash;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">xp</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">streak</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Weekly-goal streak</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">best</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Longest streak so far.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">freezes</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Streak freezes held.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">weekCount</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Workouts in the publisher's current week.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">weekGoal</span>
+    <span class="p-type">integer <span class="p-hint">(1&ndash;)</span></span>
+    <span class="p-desc">Workouts planned per week.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">weekXp</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">XP earned in the publisher's current week.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">weekEnd</span>
+    <span class="p-type">number</span>
+    <span class="p-desc">When that week ends, ms since epoch. Past it, the week figures are stale.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workouts</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Workouts logged in total.</span>
+  </div>
+</div>
+  </div>
+</details>
+
+<details class="ep sch" id="schema-SocialEvent">
+  <summary>
+    <span class="sch-name"><code>SocialEvent</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum"></span>
+  </summary>
+  <div class="ep-body">
+
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string <span class="p-hint">(&le; 80 chars)</span></span>
+    <span class="p-desc">Stable per event; a PR is announced once per id.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">t<em class="p-req" title="required">required</em></span>
+    <span class="p-type">number</span>
+    <span class="p-desc">When it happened, ms since epoch.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">kind<em class="p-req" title="required">required</em></span>
+    <span class="p-type">&quot;workout&quot; | &quot;pr&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">name</span>
+    <span class="p-type">string <span class="p-hint">(&le; 60 chars)</span></span>
+    <span class="p-desc"><code>workout</code>: the session name.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sets</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc"><code>workout</code>: completed work sets.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">xp</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc"><code>workout</code>: XP earned.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">prs</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc"><code>workout</code>: PRs in it.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">ex</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"><code>pr</code>: exercise id.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">exName</span>
+    <span class="p-type">string <span class="p-hint">(&le; 80 chars)</span></span>
+    <span class="p-desc"><code>pr</code>: exercise name, English.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">w</span>
+    <span class="p-type">number</span>
+    <span class="p-desc"><code>pr</code>: the lift, 0 when unloaded.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">unit</span>
+    <span class="p-type">&quot;kg&quot; | &quot;lb&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+  </div>
+</details>
 
 <details class="ep sch" id="schema-Error">
   <summary>

@@ -18,7 +18,8 @@ import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
 import { startCadence } from './coach/cadence.js';
 import { startWarmup } from './coach/warmup.js';
-import { dayReminderPush, restTimerPush, testPush } from './push-messages.js';
+import { dayReminderPush, restTimerPush, testPush, friendPrPush } from './push-messages.js';
+import * as social from './social.js';
 import { verifyError } from './verify-error.js';
 import {
   hashPassword, verifyPassword, needsRehash, passwordProblem, passwordLength, nameKey, BusyError,
@@ -100,6 +101,12 @@ try { db = JSON.parse(fs.readFileSync(dbFile, 'utf8')); } catch {}
 db.subs = db.subs || [];
 db.invites = db.invites || [];
 db.deviceLinks = db.deviceLinks || [];   // unused one-time device links, hashed (device-link.js)
+// What the profiles that share have published for each other (social.js). Its own file: it is
+// rewritten whenever someone finishes a workout, and db.json holds credential material.
+const socialFile = path.join(DATA, 'social.json');
+let socialStore = {};
+try { const v = JSON.parse(fs.readFileSync(socialFile, 'utf8')); if (v && typeof v === 'object' && !Array.isArray(v)) socialStore = v; } catch {}
+const saveSocial = () => atomicWrite(socialFile, JSON.stringify(socialStore), 0o600);
 const isAdmin = user => !!user && (user.admin === true || ADMIN_UIDS.includes(user.id));
 // 0600: db.json holds passkey credential material. It used to be covered by a blanket 0700 on
 // the whole directory; now that the directory stays traversable, the file carries its own mode.
@@ -2170,6 +2177,38 @@ const routes = {
     json(res, 200, { ok: true });
   },
 
+  /* ---------- friends: opt-in sharing between the profiles of this instance ---------- */
+  // What the caller may see of the others (social.js): the cards and recent events of every
+  // profile that shares — and only while the caller shares too.
+  'GET /api/social': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    json(res, 200, social.listing(socialStore, db.users, user.id));
+  },
+  // Publish the caller's card and recent events, or (`share: false`) take them down. The client
+  // computes both from its own history; everything is whitelisted and clamped on the way in.
+  // A PR not announced before goes out as a push to the others who share and have not opted out.
+  'PUT /api/social/me': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const body = await readBody(req);
+    if (body.share === false) {
+      if (social.unpublish(socialStore, user.id)) saveSocial();
+      return json(res, 200, { ok: true, sharing: false });
+    }
+    if (body.share !== true) return json(res, 400, { error: 'share required' });
+    const fresh = social.publish(socialStore, user.id, body);
+    saveSocial();
+    if (fresh.length) {
+      // The newest only: a session with four PRs is one buzz on a friend's phone, not four.
+      const ev = fresh[0];
+      for (const uid of social.prRecipients(socialStore, db.users, user.id)) {
+        sendPush(uid, friendPrPush(readStateCached(uid)?.lang, user.name, ev)).catch(e => console.error('friend pr push', e.message));
+      }
+    }
+    json(res, 200, { ok: true, sharing: true, announced: fresh.length });
+  },
+
   /* ---------- admin dashboard ---------- */
   // One row per user, cheap enough for a personal instance (reads each state file once).
   'GET /api/admin/users': async (req, res) => {
@@ -2252,6 +2291,7 @@ const routes = {
     db.subs = (db.subs || []).filter(x => x.userId !== u.id);
     dropDeviceLinks(db, u.id);
     presence.delete(u.id);
+    if (social.unpublish(socialStore, u.id)) saveSocial();
     // The training history and any Coach credential of theirs, both outside db.json.
     try { fs.unlinkSync(stateFile(u.id)); } catch { /* already gone */ }
     try { coachConfig.clearProfileAuth(u.id); } catch { /* nothing stored */ }
