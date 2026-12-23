@@ -177,6 +177,14 @@ export const DEF = {
   // cleared) replaces that role's curated exercise-id whitelist with a single user-chosen
   // exercise id; the stamp is what lets a sync keep the choice made last (lib/sync-merge.js).
   balanceTemplate: DEFAULT_TEMPLATE_ID, balanceOverrides: {},
+  // Motivation features (lib/gamify.js): the weekly-goal streak, XP, levels and the celebrations
+  // at the end of a workout. All of it is derived from the workout history on every read — only
+  // these two things are kept. `gamify` is the Settings switch; on by default, and an older
+  // profile without the key reads as on (`!== false`). `celebrated` is what has already been
+  // shown, so a level-up or a streak tick fires once: the highest level celebrated and the
+  // latest week (its week key) whose streak tick was shown. A sync keeps the further-along value
+  // of each (lib/sync-merge.js).
+  gamify: true, celebrated: { level: 0, week: '' },
 }
 const clone = o => JSON.parse(JSON.stringify(o))
 

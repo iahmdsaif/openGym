@@ -23,6 +23,7 @@
  *     edited last by its own `_ts` (stampRoutines), the newer copy's on a tie
  *   - bodyweight: union by day, the later-edited (`t`) entry of a day that both have
  *   - favEx: ordered set union, the newer copy first
+ *   - celebrated (lib/gamify.js): the further-along value of each field, whichever copy is newer
  *   - exWeights: union by exercise, the better `w` for that exercise — larger for an ordinary
  *     lift, smaller on an assistance machine (a PR logged on the other device must not be
  *     forgotten, whichever way it runs). An exercise in a workout whose edited version was kept
@@ -67,6 +68,7 @@
 import { beatsWeight } from './exercises.js'
 import { bestWeightForEntry } from './history.js'
 import { convertStateUnit, convertBodyWeight } from './units.js'
+import { mergeCelebrated } from './gamify.js'
 
 const clone = o => JSON.parse(JSON.stringify(o))
 const list = v => (Array.isArray(v) ? v : [])
@@ -402,6 +404,9 @@ export function mergeStates(a0, b0, { prefer } = {}) {
   for (const f of ['balanceOverrides', 'loadKind', 'plates']) {
     if (n[f] || o[f]) out[f] = clone(mergeStampedMap(n[f], o[f], prefer))
   }
+  // What the motivation features have already celebrated (lib/gamify.js) only moves forward: a
+  // level-up shown on the phone is not shown again on the desk because its copy was the newer.
+  if (n.celebrated || o.celebrated) out.celebrated = mergeCelebrated(n.celebrated, o.celebrated)
   out._ts = Math.max(a._ts || 0, b._ts || 0)
   if (resetAt) out.resetAt = resetAt
   if (resetIds) out.resetIds = resetIds

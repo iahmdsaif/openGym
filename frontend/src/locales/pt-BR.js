@@ -1008,6 +1008,9 @@ export const PT_BR_OVERRIDES = {
   'Teal': 'Turquesa',
   'Yellow': 'Amarelo',
   'Enter how long it took — at least 1 minute.': 'Informe quanto tempo levou — pelo menos 1 minuto.',
+  'Motivation features': 'Recursos de motivação',
+  'Weekly streak, XP, levels and celebrations after a workout.': 'Sequência semanal, XP, níveis e comemorações após o treino.',
+  'Level up!': 'Subiu de nível!',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

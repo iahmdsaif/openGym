@@ -661,3 +661,25 @@ describe('localExtras and the weigh-ins of a day both copies have', () => {
     expect(localExtras({ unit: 'lb', bodyweight: [{ d: '2026-09-27', w: convertBodyWeight(80, 'kg', 'lb'), t: 200 }] }, server).bodyweight).toBe(0)
   })
 })
+
+// The motivation features derive streak, XP and level from the history; the only state they keep
+// is the switch and what was already celebrated (lib/gamify.js).
+describe('motivation features: the switch and what was celebrated', () => {
+  it('the switch follows the newer copy like any setting', () => {
+    const phone = base({ _ts: 100, gamify: true }), desk = base({ _ts: 200, gamify: false })
+    for (const m of [mergeStates(phone, desk), mergeStates(desk, phone)]) expect(m.gamify).toBe(false)
+  })
+  it('celebrated only moves forward, whichever copy is newer, and with prefer too', () => {
+    const phone = base({ _ts: 100, celebrated: { level: 7, week: '2026-08-24' } })
+    const desk = base({ _ts: 200, celebrated: { level: 5, week: '2026-08-31' } })
+    const want = { level: 7, week: '2026-08-31' }
+    for (const m of [mergeStates(phone, desk), mergeStates(desk, phone), mergeStates(desk, phone, { prefer: 'a' }), mergeStates(phone, desk, { prefer: 'a' })]) {
+      expect(m.celebrated).toEqual(want)
+    }
+  })
+  it('a copy from before the feature leaves the other one\'s record alone and adds no key of its own', () => {
+    const old = base({ _ts: 300 }), cur = base({ _ts: 100, celebrated: { level: 3, week: '2026-08-31' } })
+    expect(mergeStates(old, cur).celebrated).toEqual({ level: 3, week: '2026-08-31' })
+    expect('celebrated' in mergeStates(base({ _ts: 1 }), base({ _ts: 2 }))).toBe(false)
+  })
+})
