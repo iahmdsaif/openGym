@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
-import { fmtNum, todayISO, isoOf, weekKey, weekStartOf, weekDayOffset, exCount, DAYS, DAYN } from '../lib/format.js'
+import { fmtNum, todayISO, exCount, DAYN } from '../lib/format.js'
 import { t, dateLocale } from '../lib/i18n.js'
 import { bwSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
@@ -30,34 +30,13 @@ export default function Home() {
   const next = !S.active && !todayRoutines.length ? nextTrainingDay(S, todayISO()) : null
   const bw = lastBW(S)
 
-  const ws = weekStartOf(S)
-  // The first day of this week. Named for the role, not for Monday — which day that is
-  // is the setting.
-  const wkStart = new Date(today)
-  wkStart.setDate(today.getDate() - weekDayOffset(today.getDay(), ws))
-  const doneDays = new Set(S.workouts.map(w => w.d))
   // The last session logged for today, if any — what the hero reports instead of asking
   // you to start the one you already did. Last wins, so a second session names itself.
   const doneToday = S.workouts.filter(w => w.d === todayISO()).at(-1) || null
-  // One row for the week: each day says whether it was trained, is planned, or is rest, and
-  // tapping it opens that day (reschedule, log a missed one). Other weeks live in the calendar,
-  // one tap away on the row's header.
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(wkStart); d.setDate(wkStart.getDate() + i)
-    const iso = isoOf(d)
-    const planned = effectiveRoutineIds(S, iso).length > 0
-    return { iso, wd: d.getDay(), num: d.getDate(), today: iso === todayISO(), past: iso < todayISO(),
-      state: doneDays.has(iso) ? 'done' : planned ? (S.dayPlan[iso] !== undefined ? 'ovr' : 'plan') : 'rest' }
-  })
-
-  const wThisWeek = S.workouts.filter(w => weekKey(w.d, ws) === weekKey(todayISO(), ws)).length
-  // Days scheduled, not routines — a combined day counts as 1, matching wThisWeek (one w).
-  const plannedPerWeek = Object.values(S.week).filter(ids => ids?.length).length
   // The motivation features (lib/gamify.js): all derived from the history, so a sync, an edit
   // or an import is reflected the next time this renders. Off = the plain streak number.
   const game = useMemo(() => (gamifyOn(S) ? gamifySummary(S) : null), [S])
   const streak = game ? game.streak.current : streakWeeks(S)
-  const goal = game ? game.streak.goal : plannedPerWeek
   const todayExercises = todayRoutines.reduce((n, r) => n + (r.ex || []).length, 0)
 
   // today's session shown right under the week strip
@@ -71,8 +50,14 @@ export default function Home() {
         card among cards — and its button is the only filled one. Once today's session is logged
         it stops asking (issue #4); a session in progress wins, because that one is happening now. */}
     <div className="home-top">
-      <div className="home-date">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-      <div className="row" style={{ gap: 8, flex: 'none' }}>
+      {/* The streak is one number, the way Duolingo carries it: always in the same corner, never
+          a panel. Tapping it opens the calendar, where the weeks themselves are. */}
+      <button className={'streak-chip' + (streak > 0 ? ' lit' : '')} onClick={() => calendarSheet()} aria-label={t('{0} week streak', streak)}>
+        <Icon name="flame" />{streak}
+      </button>
+      <div className="row" style={{ gap: 4, flex: 'none' }}>
+        {/* Friends (views/Friends.jsx): opt-in, and only where there is a server to share through. */}
+        {game && user && <button className="iconbtn" onClick={() => nav('/friends')} aria-label={t('Friends')}><Icon name="trophy" /></button>}
         {/* The gym check-in cards (QR membership codes) — one tap on arrival, out of the way the
             rest of the time; folds away with the "Gym check-in" switch in Settings. */}
         {S.checkIn !== false && <button className="iconbtn" onClick={() => nav('/checkin')} aria-label={t('Check in')}><Icon name="qr" /></button>}
@@ -110,35 +95,9 @@ export default function Home() {
       </div>
     )}
 
-    {/* The week, once: the streak and this week's count in one line, the seven days under it.
-        A day is a mark, not a number — trained, planned or rest — and opens when tapped. */}
-    <div className="card week-card">
-      <div className="streak-top" style={{ cursor: 'pointer' }} {...tappable(() => calendarSheet())}>
-        <div className="streak-num">
-          <span className={'streak-flame' + (streak > 0 ? ' lit' : '')}><Icon name="flame" /></span>
-          {t('{0} week streak', streak)}
-          {game && game.streak.freezes > 0 && <span className="streak-freezes" title={t('Streak freezes: {0}', game.streak.freezes)} aria-label={t('Streak freezes: {0}', game.streak.freezes)}>
-            <Icon name="shield" />{game.streak.freezes}
-          </span>}
-        </div>
-        <div className="week-count"><b>{wThisWeek}{goal ? ' / ' + goal : ''}</b> {t('this week')}</div>
-      </div>
-      <div className="week">
-        {days.map(d => (
-          <div key={d.iso} className={'wday ' + d.state + (d.today ? ' today' : '') + (d.past ? ' past' : '')} {...tappable(() => dayOverrideSheet(d.iso))}>
-            <div className="lbl">{t(DAYS[d.wd])}</div>
-            <div className="num" aria-label={String(d.num)}>{d.state === 'done' && <Icon name="check" />}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    {/* The rest is a way in, one plain line each. Charts, level and totals are in Stats. */}
-    {(S.showWeightCard !== false || (game && user)) && <div className="sect-b home-list">
-      {S.showWeightCard !== false && <Row title={t('Body weight')} onClick={() => bwSheet()} accessory="chevron" value={bw ? fmtNum(bw.w) + ' ' + S.unit : t('Log')} />}
-      {/* Friends (views/Friends.jsx): the others on this server who share, opt-in. Only where there
-          is a server to share through, and only with the motivation features on. */}
-      {game && user && <Row title={t('Friends')} onClick={() => nav('/friends')} accessory="chevron" />}
+    {/* One quiet line, for those who keep it on (Settings → Body weight). The chart is in Stats. */}
+    {S.showWeightCard !== false && <div className="home-list">
+      <Row title={t('Body weight')} onClick={() => bwSheet()} accessory="chevron" value={bw ? fmtNum(bw.w) + ' ' + S.unit : t('Log')} />
     </div>}
   </div>
 }

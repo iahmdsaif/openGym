@@ -1850,57 +1850,43 @@ body.chips-dragging *{cursor:inherit}
 .feed-pr .icn{font-size:12px;flex:none}
 
 /* ------------------------------------------------------------------ home --
-   One question, one answer. Today's session is the title of the screen, set straight on the
-   background, with the only filled button. Then the week, once. Then plain lines. Three levels
-   of weight and nothing boxed that does not need a box; green is the one colour, the flame the
-   one exception. */
-.home-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 28px}
-.home-date{font-size:15px;color:var(--label-2);letter-spacing:-.009em}
+   Home is one question — what do I do today — and nothing else. A small top bar (the streak as
+   a number, then the ways out), the answer as the screen's title, and one button. The button is
+   the only filled thing on the screen and sits on a solid lower edge, so it reads as pressable. */
+.home{display:flex;flex-direction:column;min-height:calc(100dvh - 190px - var(--sat) - var(--sab))}
+.home-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 0}
 .home-top .iconbtn{background:none;color:var(--label-2)}
-.home .hero{margin:0 2px 36px}
+.streak-chip{
+  display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:8px 6px 8px 0;
+  font-size:19px;font-weight:700;color:var(--label-3);font-variant-numeric:tabular-nums;
+}
+.streak-chip .icn{font-size:24px}
+.streak-chip.lit{color:var(--orange)}
+.streak-chip:active{opacity:.6}
+.home .hero{margin:auto 2px;padding:24px 0 40px}
 .home .hero .today-row{display:block;margin:0;padding:0;background:none;border-radius:0}
 .home .hero .today-row:active,.home .hero .today-row:hover{background:none}
 .home .hero .today-row .ttl{
-  font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0;text-transform:capitalize;
+  font-size:44px;font-weight:800;letter-spacing:-.032em;line-height:1.04;margin:0;text-transform:capitalize;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
 }
-.home .hero .ss{font-size:17px;color:var(--label-2);margin-top:8px;letter-spacing:-.012em}
+.home .hero .ss{font-size:17px;color:var(--label-2);margin-top:10px;letter-spacing:-.012em}
 .home .hero .ss:empty{display:none}
 .hero.done .ttl,.hero.rest .ttl{color:var(--label-2)}
-.hero-btn{width:100%;margin-top:24px}
-.hero .btn.primary.hero-btn{min-height:58px;font-size:19px;border-radius:16px}
+.hero-btn{width:100%;margin-top:28px}
+.hero .btn.primary.hero-btn{
+  min-height:60px;font-size:19px;font-weight:700;border-radius:18px;
+  box-shadow:0 5px 0 var(--acc-2);transition:transform .06s,box-shadow .06s;
+}
+.hero .btn.primary.hero-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--acc-2)}
 .hero-alt{
-  display:block;width:100%;margin-top:14px;padding:6px;background:none;border:0;
+  display:block;width:100%;margin-top:20px;padding:6px;background:none;border:0;
   font-size:15px;color:var(--label-2);text-align:center;
 }
 .hero.done .hero-alt,.hero.rest .hero-alt{text-align:start;padding-inline:0;color:var(--acc);font-size:17px;margin-top:18px}
 .hero-alt:active{opacity:.6}
-
-.week-card{padding:16px 16px 18px}
-.home .streak-top{margin-bottom:16px}
-.home .streak-num{font-size:17px;gap:6px}
-.home .streak-flame{font-size:20px}
-.home .streak-freezes{margin-inline-start:4px}
-.week-count{font-size:15px;color:var(--label-2);white-space:nowrap}
-.week-count b{color:var(--label);font-weight:600}
-.home .wday{padding:0;display:flex;flex-direction:column;align-items:center;gap:8px}
-.home .wday:active{background:none;opacity:.6}
-.home .wday .lbl{font-size:11px}
-.home .wday .num{
-  width:30px;height:30px;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:15px;background:var(--surface-2);box-sizing:border-box;color:transparent;
-}
-.home .wday.plan .num,.home .wday.ovr .num{background:none;border:1.5px solid var(--label-3)}
-.home .wday.plan.past .num,.home .wday.ovr.past .num{border-style:dashed}
-.home .wday.done .num{background:var(--acc);color:var(--on-acc);--icon-stroke:3;border:0}
-.home .wday.today .lbl{color:var(--label);font-weight:700}
-.home .wday.today.plan .num,.home .wday.today.ovr .num{border-color:var(--acc);border-width:2px}
-.home .wday.today.rest .num{background:var(--surface-3)}
-.home-list{margin-bottom:12px}
-.home-list .lrow-v{color:var(--label-2)}
-/* What the design audits (Hallmark, taste, UI/UX Pro Max) flagged on Home: labels in tracked
-   capitals read as chrome, so the day labels are sentence case at a readable contrast; the
-   freeze count is plain text beside the streak, not a coloured pill; no glow under Start. */
-.home .wday .lbl{text-transform:none;letter-spacing:0;font-size:13px;color:var(--label-2)}
-.home .streak-freezes{background:none;padding:0;color:var(--label-2);font-weight:500;font-size:15px}
+.home-list{margin:0 -4px}
+.home-list .lrow{padding-inline:6px}
+.home-list .lrow-t{color:var(--label-2);font-size:15px}
+.home-list .lrow-v{color:var(--label-2);font-size:15px}
 #tabbar button.start .cir,#tabbar button.start.rec .cir{box-shadow:none}

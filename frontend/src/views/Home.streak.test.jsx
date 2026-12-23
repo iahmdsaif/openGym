@@ -37,47 +37,40 @@ const setS = (over = {}) => useStore.setState(s => ({
   user: null,
 }))
 const mount = () => act(() => root.render(<Home />))
-const card = () => host.querySelector('.streak-top')?.closest('.card')
-const dayClasses = () => [...card().querySelectorAll('.wday')].map(e => e.className)
-const dayLabels = () => [...card().querySelectorAll('.wday .lbl')].map(e => e.textContent)
+const chip = () => host.querySelector('.streak-chip')
 
-describe('Home — streak card', () => {
-  it('shows the weekly-goal streak, this week\'s count and the week as one row of marks', () => {
+describe('Home — the streak', () => {
+  it('is one number in the top bar, lit while a streak stands, and nothing else of it is on Home', () => {
     // Two a week planned; the last three weeks had two each, this week has one so far.
     const ws = mondays(4).flatMap((d, i) => (i < 3 ? [workout(d), { ...workout(d), id: 'x' + d }] : [workout(d)]))
     setS({ workouts: ws }); mount()
-    const text = card().textContent
-    expect(text).toContain('3 week streak')
-    expect(text).toContain('1 / 2 this week')
-    // Level and XP are not Home's business: they live in Stats, Friends and the finish screen.
-    expect(text).not.toContain('Level')
-    expect(card().querySelector('.streak-flame').classList.contains('lit')).toBe(true)
-    expect(card().querySelector('.streak-freezes')).toBeNull()
-    // One row for the week: Monday trained, today (Wednesday) planned, the rest is rest.
-    expect(dayClasses()).toEqual(['wday done past', 'wday rest past', 'wday plan today', 'wday rest', 'wday rest', 'wday rest', 'wday rest'])
-    expect(dayLabels()).toEqual(['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'])
-    expect(card().querySelector('.wday.done .num svg')).toBeTruthy()
-    expect(card().querySelector('.wday.today .num').getAttribute('aria-label')).toBe('16')
+    expect(chip().textContent).toBe('3')
+    expect(chip().getAttribute('aria-label')).toBe('3 week streak')
+    expect(chip().classList.contains('lit')).toBe(true)
+    // No week row, no level, no freezes, no counts: those are in the calendar and in Stats.
+    expect(host.querySelector('.wday')).toBeNull()
+    expect(host.textContent).not.toContain('Level')
+    expect(host.textContent).not.toContain('this week')
   })
 
-  it('shows the freezes held, and starts the row on Sunday when the week does', () => {
-    setS({ week: { 1: ['r1'] }, workouts: mondays(9).map(workout), weekStart: 0 }); mount()
-    expect(card().textContent).toContain('9 week streak')
-    expect(card().querySelector('.streak-freezes').textContent).toBe('2')
-    expect(card().querySelector('.streak-freezes').title).toBe('Streak freezes: 2')
-    expect(card().textContent).toContain('1 / 1 this week')
-    expect(dayLabels()[0]).toBe('Su')
+  it('opens the calendar when tapped', async () => {
+    const { calendarSheet } = await import('../sheets.jsx')
+    setS({ workouts: mondays(2).map(workout), week: { 1: ['r1'] } }); mount()
+    act(() => chip().click())
+    expect(calendarSheet).toHaveBeenCalled()
   })
 
-  it('reads zero with an unlit flame on an empty history', () => {
+  it('reads zero, unlit, on an empty history', () => {
     setS(); mount()
-    expect(card().textContent).toContain('0 week streak')
-    expect(card().querySelector('.streak-flame').classList.contains('lit')).toBe(false)
+    expect(chip().textContent).toBe('0')
+    expect(chip().classList.contains('lit')).toBe(false)
   })
 
-  it('is the plain week streak, without freezes, with the setting off', () => {
+  it('is the plain count of weeks trained with the motivation features off', () => {
+    // One a week against a plan of two: no weekly-goal streak, but three weeks trained in a row.
     setS({ gamify: false, workouts: mondays(3).map(workout) }); mount()
-    expect(host.querySelector('.streak-freezes')).toBeNull()
-    expect(host.textContent).toContain('3 week streak')
+    expect(chip().textContent).toBe('3')
+    setS({ gamify: true, workouts: mondays(3).map(workout) }); act(() => root.render(<Home />))
+    expect(chip().textContent).toBe('0')
   })
 })
